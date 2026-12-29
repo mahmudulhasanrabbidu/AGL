@@ -10,7 +10,7 @@ The archived initial manuscript snapshot and legacy small-scale experiments rema
 
 ## Contents
 
-- **`manuscript/`** — Overleaf-ready `main.tex` (14 pages, 7 tables, 5 figures, 48 verified references), `Supplementary_Material.tex` (14 pages, Appendices A–G, Tables S1–S18, Figs. S1–S3), `reference.bib`, `IEEEtran.cls`, `Figures/` (8 vector PDFs), and `tables/` (22 generated IEEE `booktabs` tables).
+- **`manuscript/`** — Overleaf-ready `main.tex` (14 pages, 7 tables, 5 figures, 51 verified references), `Supplementary_Material.tex` (14 pages, Appendices A–G, Tables S1–S18, Figs. S1–S3), `reference.bib`, `IEEEtran.cls`, `Figures/` (8 vector PDFs), and `tables/` (22 generated IEEE `booktabs` tables).
 - **`experiments/`** — Resumable PyTorch GPU benchmark suite (`AdamW` default, Common Random Numbers across matched seeds, 8 primary losses spanning 2016–2025: `bce`, `wbce`, `focal`, `gce`, `asl`, `agce` [TPAMI 2023], `jal` [ICCV 2025], `agl`, plus `bce_eps`, `sce`, `label_smoothing`, `logit_adj`, and `agl_05` in targeted suites).
 - **`results/`** — All **2,687 completed raw JSON logs** executed on **Ubuntu + NVIDIA GeForce RTX 5090 (32 GB, CUDA 13.2)** with `0` `had_nan`:
   - Primary suites (`1,470` runs, 3 seeds `[42, 123, 456]`): `main` (432), `calibration` (162), `imbalance` (270), `noise` (462), `optimizer` (144).
