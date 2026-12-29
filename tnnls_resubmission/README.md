@@ -10,13 +10,13 @@ The archived initial manuscript snapshot and legacy small-scale experiments rema
 
 ## Contents
 
-- **`manuscript/`** — Overleaf-ready `main.tex` (14 pages, 7 tables, 5 figures, 51 verified references), `Supplementary_Material.tex` (14 pages, Appendices A–G, Tables S1–S18, Figs. S1–S3), `reference.bib`, `IEEEtran.cls`, `Figures/` (8 vector PDFs), and `tables/` (22 generated IEEE `booktabs` tables).
+- **`manuscript/`** — Overleaf-ready `main.tex` (14 pages, 7 tables, 5 figures, 51 verified references), `Supplementary_Material.tex` (14 pages, Appendices A–G, Tables S1–S18, Figs. S1–S3), `reference.bib`, `IEEEtran.cls`, `Figures/` (8 vector PDFs + finalized IEEE Graphical Abstract under `Figures/graphical_abstract/`), and `tables/` (22 generated IEEE `booktabs` tables).
 - **`experiments/`** — Resumable PyTorch GPU benchmark suite (`AdamW` default, Common Random Numbers across matched seeds, 8 primary losses spanning 2016–2025: `bce`, `wbce`, `focal`, `gce`, `asl`, `agce` [TPAMI 2023], `jal` [ICCV 2025], `agl`, plus `bce_eps`, `sce`, `label_smoothing`, `logit_adj`, and `agl_05` in targeted suites).
 - **`results/`** — All **2,687 completed raw JSON logs** executed on **Ubuntu + NVIDIA GeForce RTX 5090 (32 GB, CUDA 13.2)** with `0` `had_nan`:
   - Primary suites (`1,470` runs, 3 seeds `[42, 123, 456]`): `main` (432), `calibration` (162), `imbalance` (270), `noise` (462), `optimizer` (144).
   - Extended stress-test suites (`1,217` runs under `results/r2_followup/`): `calibration_ts` (126), `imbalance_la` (350, 5 seeds), `noise_5seed` (660, 5 seeds), `collapse_tuning` (81).
   - Aggregated CSV and LaTeX exports under `results/stats_summary/`.
-- **`scripts/`** — Pure-CPU theory verification (`generate_theory_figures.py`), Demšar / Holm / JZS $\mathrm{BF}_{10}$ / Bayesian Signed-Rank statistical analysis & table generator (`run_statistics.py`), and empirical vector figure generator (`plot_empirical_figures.py`).
+- **`scripts/`** — Pure-CPU theory verification (`generate_theory_figures.py`), Demšar / Holm / JZS $\mathrm{BF}_{10}$ / Bayesian Signed-Rank statistical analysis & table generator (`run_statistics.py`), empirical vector figure generator (`plot_empirical_figures.py`), and IEEE graphical abstract generator (`generate_graphical_abstract.py`).
 - **`final_independent_audit_r2/`** — Standalone 50-digit `Decimal` mathematical verification, raw-JSON inventory audit, and independent statistical reproduction scripts and reports.
 
 ---
@@ -82,6 +82,7 @@ python -u experiments/run_r2_followup.py --suite all --resume
 python3 scripts/generate_theory_figures.py
 python3 scripts/run_statistics.py
 python3 scripts/plot_empirical_figures.py
+python3 scripts/generate_graphical_abstract.py
 
 cd manuscript
 pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex

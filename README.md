@@ -6,6 +6,8 @@ Official code, raw experimental logs (**2,687** matched-seed GPU runs, zero `NaN
 > Md. Mahmudul Hasan Rabbi, Md Mehedi Hasan\*, Shifat E. Arman, and AKM Azad  
 > *Department of Applied Mathematics & Department of Robotics and Mechatronics Engineering, University of Dhaka; Department of Mathematics and Statistics, IMSIU*
 
+![AGL Loss Graphical Abstract](tnnls_resubmission/manuscript/Figures/graphical_abstract/gagraphic_300dpi.png)
+
 ---
 
 ## Method Summary
@@ -69,8 +71,9 @@ python3 scripts/generate_theory_figures.py
 # 2. Run statistical self-tests & regenerate all 22 IEEE LaTeX tables from the 2,687 raw JSONs
 python3 scripts/run_statistics.py
 
-# 3. Regenerate all 7 empirical vector PDF figures (Figs. 2–5, Figs. S1–S3)
+# 3. Regenerate all 7 empirical vector PDF figures (Figs. 2–5, Figs. S1–S3) & the IEEE Graphical Abstract
 python3 scripts/plot_empirical_figures.py
+python3 scripts/generate_graphical_abstract.py
 
 # 4. Run standalone 50-digit Decimal math & raw-JSON/statistical verification
 python3 final_independent_audit_r2/verification_scripts/verify_math_independent.py
