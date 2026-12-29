@@ -1,0 +1,37 @@
+{
+  "run_id": "civil_comments__bilstm__jal__al1.0_be1.0_a2.0_default__clean__seed123",
+  "suite": "collapse_tuning",
+  "dataset": "civil_comments",
+  "model": "bilstm",
+  "loss": "jal",
+  "hp_tag": "al1.0_be1.0_a2.0_default",
+  "hp_kwargs": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "a": 2.0
+  },
+  "setting": "clean",
+  "seed": 123,
+  "best_epoch": 1,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 118.16,
+  "test_metrics": {
+    "accuracy": 0.9201,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "f1": 0.0,
+    "g_mean": 0.0,
+    "roc_auc": 0.5013687158399146,
+    "pr_auc": 0.07940599740415094,
+    "brier": 0.07989424118382371,
+    "ece": 0.07986383825065654,
+    "had_nan": false,
+    "opt_threshold": 3.204595293580683e-05,
+    "opt_accuracy": 0.2145,
+    "opt_precision": 0.08174273858921162,
+    "opt_recall": 0.8629536921151439,
+    "opt_f1": 0.14933939787740957,
+    "opt_g_mean": 0.36947268370076086
+  }
+}

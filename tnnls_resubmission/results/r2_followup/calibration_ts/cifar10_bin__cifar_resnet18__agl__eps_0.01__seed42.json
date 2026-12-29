@@ -1,0 +1,74 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__agl__eps_0.01__seed42",
+  "suite": "calibration_ts",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "agl",
+  "setting": "eps_0.01",
+  "seed": 42,
+  "agl_eps": 0.01,
+  "train_pos_rate": 0.5,
+  "pos_weight": 1.0,
+  "best_epoch": 25,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 43.55,
+  "test_metrics": {
+    "accuracy": 0.8735,
+    "precision": 0.8629737609329446,
+    "recall": 0.888,
+    "specificity": 0.859,
+    "f1": 0.8753080335140463,
+    "g_mean": 0.8733796425381118,
+    "roc_auc": 0.945835,
+    "pr_auc": 0.9507596298540038,
+    "brier": 0.10112056075108368,
+    "ece": 0.07748972692664502,
+    "had_nan": false,
+    "opt_threshold": 0.591723240531882,
+    "opt_accuracy": 0.874,
+    "opt_precision": 0.8725099601593626,
+    "opt_recall": 0.876,
+    "opt_f1": 0.874251497005988,
+    "opt_g_mean": 0.8739977116674849,
+    "cf_available": true,
+    "cf_recall": 0.887,
+    "cf_f1": 0.8756169792694966,
+    "cf_ece": 0.07609178024004273,
+    "cf_brier": 0.10071700034589023,
+    "ts_temperature": 2.3002077085599324,
+    "ts_recall": 0.888,
+    "ts_f1": 0.8753080335140463,
+    "ts_ece": 0.03806079520076908,
+    "ts_brier": 0.09234810908545064,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.888,
+        "raw_f1": 0.8744460856720827,
+        "ts_recall": 0.89,
+        "ts_f1": 0.8746928746928747
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.891,
+        "raw_f1": 0.8752455795677799,
+        "ts_recall": 0.895,
+        "ts_f1": 0.8770210681038707
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.893,
+        "raw_f1": 0.8759195684158901,
+        "ts_recall": 0.901,
+        "ts_f1": 0.8764591439688716
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.899,
+        "raw_f1": 0.8762183235867447,
+        "ts_recall": 0.913,
+        "ts_f1": 0.872848948374761
+      }
+    }
+  }
+}

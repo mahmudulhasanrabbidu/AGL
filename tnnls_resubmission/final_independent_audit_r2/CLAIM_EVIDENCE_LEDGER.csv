@@ -1,0 +1,55 @@
+Claim_ID,Manuscript_Location,Reported_Value,Original_Evidence,Independent_Calculation,Statistical_Method,Supplementary_Reference,Response_Letter_Reference,Verification_Status
+CLM-01,main.tex Abstract/Sec.V,"2,687 runs (1,470 R1 + 1,217 R2), 0 NaNs",results/ (all 9 subdirs),"2687 (1470+1217), 0 NaN, 0 skip",Exhaustive JSON audit,"Appendix A, G",AE-3,Pass
+CLM-02,main.tex Abstract/Sec.V-A,Opt-F1 rank: 3.44 task; 2.78 dataset (#1),results/main/*.json (432),3.4444 task; 2.7778 dataset (#1),Tie-adjusted Friedman,Table S14,AE-3,Pass
+CLM-03,main.tex Sec.V-A,PR-AUC rank: AGL 3.39 vs BCE 2.69,results/main/*.json (432),AGL 3.3889 vs BCE 2.6944,Tie-adjusted Friedman,Table S14,R3-4,Pass
+CLM-04,main.tex Abstract/Sec.V-A,ECE rank: Raw 2.33 (BCE 2.31); AGL-Cal 2.44 task / 2.00 dataset (#1),results/main/*.json (432),Raw 2.3333 (BCE 2.3056); Cal 2.4444 / 2.0000,Tie-adjusted Friedman,Table S14,AE-3,Pass
+CLM-05,main.tex Sec.VI-A,Friedman Opt-F1 chi2=32.57 (p=3.2e-5) task; 18.94 (p=0.0084) dataset,results/main/*.json,32.57 (p=3.18e-05); 18.94 (p=0.0084),Friedman chi2 GL-quad,Table VI,R2-4,Pass
+CLM-06,main.tex Sec.VI-A,Friedman PR-AUC p=5.2e-16 task; p=1.6e-7 dataset,results/main/*.json,p=5.17e-16; p=1.56e-07,Friedman chi2 GL-quad,Table VI,R2-4,Pass
+CLM-07,main.tex Sec.VI-A,Friedman ECE p=6.6e-10 task; p=5.7e-5 dataset,results/main/*.json,p=6.59e-10; p=5.73e-05,Friedman chi2 GL-quad,Table VI,R2-4,Pass
+CLM-08,main.tex Table VI/Sec.VI-A,"8/0/10, p=0.7019, BF10=0.26, ROPE=1.00",results/main/*.json,"8/0/10, p=0.7019, p_H=1.0000, r_rb=+0.11, BF10=0.26, ROPE=1.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Qualified
+CLM-09,main.tex Table VI/Sec.VI-A,"7/0/11, p=0.2288, BF10=0.38, ROPE=1.00",results/main/*.json,"7/0/11, p=0.2288, p_H=0.9150, r_rb=-0.33, BF10=0.38, ROPE=1.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Qualified
+CLM-10,main.tex Table VI/Sec.VI-A,"9/0/9, p=0.7660, BF10=0.28, ROPE=1.00",results/main/*.json,"9/0/9, p=0.766, p_H=0.7660, r_rb=-0.09, BF10=0.28, ROPE=1.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Qualified
+CLM-11,main.tex Table VI/Sec.VI-A,"16/0/2, p=0.0003, r_rb=+0.89, BF10=2.26",results/main/*.json,"16/0/2, p=0.0002518, p_H=0.0018, r_rb=+0.89, BF10=2.26, ROPE=0.01",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-12,main.tex Table VI/Sec.VI-A,"18/0/0, p<1e-4, BF10=6.05",results/main/*.json,"18/0/0, p=7.629e-06, p_H=0.0001, r_rb=+1.00, BF10=6.05, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-13,main.tex Table VI/Sec.VI-A,"18/0/0, p<1e-4, BF10=6.68",results/main/*.json,"18/0/0, p=7.629e-06, p_H=0.0001, r_rb=+1.00, BF10=6.68, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-14,main.tex Table VI/Sec.VI-A,"16/0/2, p=0.0001, r_rb=+0.94, BF10=1.34",results/main/*.json,"16/0/2, p=7.629e-05, p_H=0.0004, r_rb=+0.94, BF10=1.34, ROPE=0.03",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-15,main.tex Table VI/Sec.VI-A,"17/0/1, p=0.0001, BF10=75.54",results/main/*.json,"17/0/1, p=0.0001068, p_H=0.0005, r_rb=+0.93, BF10=75.54, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-16,main.tex Table VI/Sec.VI-A,"17/0/1, p=0.0001, BF10=6.64",results/main/*.json,"17/0/1, p=5.341e-05, p_H=0.0003, r_rb=+0.95, BF10=6.64, ROPE=0.23",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-17,main.tex Table VI/Sec.VI-A,"18/0/0, p<1e-4, BF10=98.76",results/main/*.json,"18/0/0, p=7.629e-06, p_H=0.0001, r_rb=+1.00, BF10=98.76, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-18,main.tex Table VI/Sec.VI-A,"15/0/3, p=0.0008, BF10=58.93",results/main/*.json,"15/0/3, p=0.0008392, p_H=0.0034, r_rb=+0.84, BF10=58.93, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-19,main.tex Table VI/Sec.VI-A,"9/0/0, p=0.0039, p_Holm=0.0273, BF10=0.68, r_rb=+1.00",results/main/*.json,"9/0/0, p=0.003906, p_H=0.0273, r_rb=+1.00, BF10=0.68, ROPE=0.08",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-20,main.tex Table VI/Sec.VI-A,"8/0/1, p=0.0117, p_Holm=0.0586, BF10=0.58, r_rb=+0.91",results/main/*.json,"8/0/1, p=0.01172, p_H=0.0586, r_rb=+0.91, BF10=0.58, ROPE=0.15",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-21,main.tex Table VI/Sec.VI-A,"8/0/1, p=0.0195, p_Holm=0.0781, BF10=3.91",results/main/*.json,"8/0/1, p=0.01953, p_H=0.0781, r_rb=+0.87, BF10=3.91, ROPE=0.00",Exact bitmask Wilc + GL JZS + BSR,Table S14,R2-4,Pass
+CLM-22,main.tex Sec.V-A(2),"CivilComments BiLSTM AGL Opt-F1 0.597, PR-AUC 0.641, ECE 0.018",results/main/civil_comments__bilstm__agl__*,"0.5966, 0.6406, 0.0181",3-seed mean,Table S4,SE-1,Pass
+CLM-23,main.tex Sec.V-A(2),CivilComments DistilBERT AGL ECE 0.020,results/main/civil_comments__distilbert__agl__*,0.0200,3-seed mean,Table S4,SE-1,Pass
+CLM-24,main.tex Sec.V-A(2),IMDB BiLSTM AGCE F1 0.533+-0.462,results/main/imdb__bilstm__agce__*,0.533+-0.462,3-seed mean+-std,Table S3,SE-1,Pass
+CLM-25,main.tex Sec.V-A(3),CelebA EffNet-B0 AGL ECE 0.0018 (Cal 0.0016),results/main/celeba__efficientnet_b0__agl__*,0.0018 (Cal 0.0016),3-seed mean,Table S2,AE-3,Pass
+CLM-26,main.tex Sec.V-A(3),PCam R18 AGL ECE 0.095 vs BCE 0.127 (-24.8%),results/main/pcam__resnet18__*,0.0953 vs 0.1268 (24.8%),3-seed mean,Table S2,AE-4,Pass
+CLM-27,main.tex Sec.V-A(3),PCam EffNet-B0 AGL ECE 0.141 (Cal 0.146) vs BCE 0.138,results/main/pcam__efficientnet_b0__*,0.1412 (Cal 0.1456) vs 0.1378,3-seed mean,Table S2,AE-4,Pass
+CLM-28,main.tex Sec.V-A(3),Credit Card AGL ECE 0.0004 vs Focal 0.0057 / ASL 0.0301,results/main/creditcard__mlp__*,0.0004 vs 0.0057 / 0.0301,3-seed mean,Table S1,AE-3,Pass
+CLM-29,main.tex Sec.V/Remark 1,Mean runtime: AGL 391.9 s vs BCE 403.3 s,results/main/*.json (elapsed_sec),AGL 391.9 s vs BCE 403.3 s,18-task mean of 3-seed means,Table S5,R3-3,Pass
+CLM-30,main.tex Abstract/Sec.V-B,CDC recall lift +85.5% (0.312 vs 0.168),results/calibration/cdc_diabetes__*,0.3123 vs 0.1683 (+85.54%),3-seed mean,Table V/S10,R2-2,Pass
+CLM-31,main.tex Sec.V-B,CDC AGL(0.10) F1 0.381 vs BCE 0.259 (+0.123),results/calibration/cdc_diabetes__*,0.3814 vs 0.2586 (+0.1228),3-seed mean,Table V/S10,R2-2,Pass
+CLM-32,main.tex Sec.V-B,CDC AGL(0.05) ECE 0.0467->0.0071 (6.6x),results/calibration/cdc_diabetes__*,0.0467->0.0071 (6.63x),3-seed mean,Table V/S10,R2-2,Pass
+CLM-33,main.tex Sec.V-B,CDC AGL(0.10) ECE 0.0812->0.0058 (14.1x) vs BCE 0.0061,results/calibration/cdc_diabetes__*,0.0812->0.0058 (14.07x) vs 0.0061,3-seed mean,Table V/S10,R2-2,Pass
+CLM-34,main.tex Sec.V-B,CDC AGL(0.10) Brier 0.1051->0.0970,results/calibration/cdc_diabetes__*,0.1051->0.0970,3-seed mean,Table V,R2-2,Pass
+CLM-35,main.tex Sec.V-B,Adult AGL(0.10) recall 0.706 (+9.2% vs BCE),results/calibration/adult__*,0.7064 vs 0.6467 (+9.23%),3-seed mean,Table V/S10,R2-2,Pass
+CLM-36,main.tex Abstract/Sec.V-B,R2 CDC AGL(0.10) CF 0.0056 vs TS 0.0267 (4.8x); BCE+TS 0.0054,results/r2_followup/calibration_ts/,CF=0.0056 vs TS=0.0267 (4.79x); BCE+TS=0.0054,3-seed mean (shifted model),"Table S15, Fig. S3",R2-2,Qualified
+CLM-37,main.tex Sec.V-B,R2 CDC AGL(0.05) CF 0.0058 vs TS 0.0140 (2.4x),results/r2_followup/calibration_ts/,CF=0.0058 vs TS=0.0140 (2.43x),3-seed mean,"Table S15, Fig. S3",R2-2,Pass
+CLM-38,main.tex Sec.V-B,R2 Adult AGL(0.05/0.10) CF 0.0183/0.0219 vs TS 0.0378/0.0664 (2.1x/3.0x),results/r2_followup/calibration_ts/,0.0183/0.0219 vs 0.0378/0.0664 (2.07x/3.04x),3-seed mean,"Table S15, Fig. S3",R2-2,Pass
+CLM-39,main.tex Sec.V-B,"R2 CIFAR-10 BCE+TS 0.0167, AGL-0.05+TS 0.0344 vs CF 0.0682",results/r2_followup/calibration_ts/,"0.0167, 0.0344 vs 0.0682",3-seed mean,"Table S15, Fig. S3",R2-2,Pass
+CLM-40,main.tex Sec.V-B,R2 Adult AGL(0.01) CF 0.0190 vs TS 0.0194 (1.02x),results/r2_followup/calibration_ts/,CF=0.0190 vs TS=0.0194 (1.02x),3-seed mean,Table S15,R2-2,Pass
+CLM-41,main.tex Sec.V-A(2),AGCE collapses on 30/30 CivilComments runs (5 configs x 2 arch x 3 seeds),results/r2_followup/collapse_tuning/,30/30 runs with F1 <= 0.05 (all F1=0.000),Exact run count,Table S18,SE-1,Pass
+CLM-42,main.tex Sec.V-A(2),"JAL a=1.0 Opt-F1: BiLSTM 0.557 (vs 0.597), DistilBERT 0.639 (vs 0.659)",results/r2_followup/collapse_tuning/,"BiLSTM 0.5571, DistilBERT 0.6386",3-seed mean,Table S18,SE-1,Pass
+CLM-43,main.tex Sec.V-A(2),"CIFAR-10 AGCE a=0.1,q=0.5 F1 0.736 (3/3 conv.)",results/r2_followup/collapse_tuning/,0.7361,3-seed mean,Table S18,SE-1,Pass
+CLM-44,main.tex/Supp Table S18,"CIFAR-10 JAL a=1.0 ECE 0.1119 vs AGL(0.01,3s) 0.1021 / AGL-0.05(5s) 0.1131","results/r2_followup/{collapse_tuning,noise_5seed}/",JAL 0.1119 vs AGL(3s) 0.1021 / AGL-0.05(5s) 0.1131,3-seed vs 3/5-seed mean,Table S18,SE-1,Pass
+CLM-45,main.tex Sec.V-C,"5-seed Adult Opt-F1: AGL 1:1=0.686, 1:10=0.685",results/r2_followup/imbalance_la/,"1:1=0.6863, 1:10=0.6851",5-seed mean,Table S16,R3-5,Pass
+CLM-46,main.tex Sec.V-C,5-seed Adult 1:100 PR-AUC: LA 0.726 vs AGL 0.710; Opt-F1: BCE 0.651 vs AGL 0.642,results/r2_followup/imbalance_la/,PR LA=0.7256 vs AGL=0.7096; OptF1 BCE=0.6509 vs AGL=0.6420,5-seed mean,Table S16,R3-5,Pass
+CLM-47,main.tex Sec.V-C,"5-seed CIFAR-10 1:25/1:50/1:100 PR-AUC: LA 0.832/0.739/0.637, ASL 0.813/0.751/0.640, Focal 0.812/0.734/0.605, BCE 0.777/0.707/0.630, AGL 0.772/0.645/0.608",results/r2_followup/imbalance_la/,LA 0.832/0.739/0.637; Focal 0.605; AGL 0.772/0.645/0.608,5-seed mean,Table S16,R3-5,Pass
+CLM-48,main.tex Sec.V-D,"5-seed Adult 40% 1->0 final PR-AUC: AGL-0.05 0.743 vs BCE 0.723 (#1/11, 5/5 seeds)",results/r2_followup/noise_5seed/,0.7430 vs 0.7231 (#1 on 5/5 seeds),5-seed mean + per-seed rank,"Table S17, Fig. S2",R3-5,Pass
+CLM-49,main.tex Sec.V-D,"5-seed CIFAR-10 40% 1->0 noisy-val PR-AUC: AGL-0.05 0.900 vs BCE 0.886 (#1 mean, 5/5 vs BCE)",results/r2_followup/noise_5seed/,0.9003 vs 0.8865 (5/5 vs BCE),5-seed mean + per-seed,Table S17,R3-5,Pass
+CLM-50,main.tex Sec.V-D,5-seed CIFAR-10 40% 1->0 final F1/PR-AUC: AGL-0.05 0.755/0.894 vs BCE 0.726/0.889; WBCE 0.813/0.895,results/r2_followup/noise_5seed/,AGL-0.05 0.7555/0.8938; WBCE 0.8134/0.8945,5-seed mean,Table S17,R3-5,Pass
+CLM-51,main.tex Sec.V-D,5-seed CIFAR-10 40% sym clean-val: AGL-0.05 F1 0.685/PR-AUC 0.676 vs BCE 0.674/0.649,results/r2_followup/noise_5seed/,0.6851/0.6764 vs 0.6738/0.6493,5-seed mean,Table S17,R3-5,Pass
+CLM-52,main.tex Sec.V-D,5-seed 40% 0->1 final F1: CIFAR-10 AGL-0.05 0.765 vs BCE 0.781; Adult 0.536 vs 0.589,results/r2_followup/noise_5seed/,C10 0.7646 vs 0.7812; Ad 0.5359 vs 0.5890,5-seed mean,Table S17,R3-5,Pass
+CLM-53,main.tex Sec.V-E,Adult opt invariance: AGL 0.676/0.678/0.677 vs BCE 0.681/0.681/0.677,results/optimizer/adult__*,AGL 0.676/0.678/0.677 vs BCE 0.681/0.681/0.677,3-seed mean,"Table S9, Fig. 5",R2-3,Pass
+CLM-54,main.tex Sec.V-E,CIFAR-10 opt invariance: AGL 0.875/0.795/0.876 vs BCE 0.876/0.792/0.871; AGCE SGD+M 0.474+-0.413,results/optimizer/cifar10_bin__*,AGL 0.875/0.795/0.876; AGCE SGD 0.474+-0.413,3-seed mean+-std,"Table S9, Fig. 5",R2-3,Pass

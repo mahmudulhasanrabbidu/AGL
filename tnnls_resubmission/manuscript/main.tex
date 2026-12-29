@@ -1,0 +1,501 @@
+\documentclass[letterpaper,journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Theorem environments (IEEE style)
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+% Unified mathematical macros (consistent across manuscript & supplement)
+\newcommand{\Lagl}{\mathcal{L}_{\mathrm{AGL}}}
+\newcommand{\Lbce}{\mathcal{L}_{\mathrm{BCE}}}
+\newcommand{\Lbceeps}{\mathcal{L}_{\mathrm{BCE},\epsilon}}
+\newcommand{\yhat}{\hat{y}}
+\newcommand{\etacal}{\hat{\eta}_{\mathrm{cal}}}
+\newcommand{\clip}{\operatorname{clip}}
+
+\begin{document}
+
+\title{Asymmetric Generalized Logarithmic Loss: Redescending False-Negative Damping, Closed-Form Calibration Recovery, and Multi-Domain Validation}
+
+\author{Md.~Mahmudul~Hasan~Rabbi, Md~Mehedi~Hasan, Shifat~E.~Arman, and~AKM~Azad%
+\thanks{Manuscript revised for resubmission to IEEE Transactions on Neural Networks and Learning Systems (Previous ID: TNNLS-2026-P-47149). (Corresponding author: Md Mehedi Hasan.)}%
+\thanks{Md.~Mahmudul~Hasan~Rabbi is with the Department of Applied Mathematics, University of Dhaka, Dhaka 1000, Bangladesh (e-mail: mdmahmudulhasan-2021211830@amath.du.ac.bd).}%
+\thanks{Md~Mehedi~Hasan and Shifat~E.~Arman are with the Department of Robotics and Mechatronics Engineering, University of Dhaka, Dhaka 1000, Bangladesh (e-mail: mmhasan@du.ac.bd; shifatearman@du.ac.bd).}%
+\thanks{AKM~Azad is with the Department of Mathematics and Statistics, Faculty of Science, Imam Mohammad Ibn Saud Islamic University (IMSIU), Riyadh 13318, Saudi Arabia (e-mail: kazad@imamu.edu.sa).}}
+
+\markboth{IEEE Transactions on Neural Networks and Learning Systems (Revision of TNNLS-2026-P-47149)}%
+{Rabbi \MakeLowercase{\textit{et al.}}: Asymmetric Generalized Logarithmic Loss}
+
+\maketitle
+
+\begin{abstract}
+Binary classification in histopathology, fraud detection, and toxicity moderation frequently faces class imbalance, asymmetric false-negative ($1\to 0$) noise, and miscalibration. Standard Binary Cross-Entropy (BCE) assigns undamped unit logit gradients to confident mislabeled negatives, whereas nonlinear asymmetric and focal losses (Focal, ASL, AGCE, JAL) distort probabilities without an analytic inverse. We formulate the domain-safe $C^1$ tangent-extended Asymmetric Generalized Logarithmic (AGL) loss governed by a margin $\epsilon \in (0, 0.5)$. Extending $-\log((1 - y - \yhat + \epsilon)(-1)^y)$ via a $C^1$ linear tangent below $p_0 = \epsilon + \delta$, we prove $\yhat$-convexity, Lipschitz continuity, three-regime positive gradients, and a bounded ($-\log\epsilon$) redescending negative logit gradient ($\mathcal{O}(e^{-z}/\epsilon)\to 0$) suppressing $1\to 0$ outliers. Its piecewise Bayes minimizer equals $\min(\eta+\epsilon, 1)$ on $[\delta, 1]$, explaining AGL's uniform recall shift ($\eta \ge 0.5 - \epsilon$) and yielding zero-parameter closed-form calibration $\etacal = \clip(\yhat - \epsilon, 0, 1)$. Across 2,687 matched-seed runs on nine tabular, vision, and text datasets (zero NaNs), AGL ranks first on \texttt{Opt-F1} ($3.44$ task-level; $2.78$ dataset-level) and dataset-level \texttt{AGL-Cal} \texttt{ECE} ($2.00$), avoids CivilComments collapses seen in all 5 tested AGCE and 3/4 JAL ($a\!=\!2.0$) configs (JAL recovers at $a\!=\!1.0$ yet trails AGL), improves calibration over GCE, ASL, AGCE, and JAL ($p_{\mathrm{Wilc}} \le 0.0008$, $\mathrm{BF}_{10}\in[6.7, 98.8]$), matches BCE on main tasks ($\mathrm{BF}_{10}\in[0.26, 0.38]$, ROPE $=1.00$), lifts CDC recall $+85.5\%$ while \texttt{AGL-Cal} beats shifted-model Temperature Scaling ($0.0056$ vs.\ $0.0267$; \texttt{BCE+TS} $0.0054$), and improves late-epoch $1\to 0$ ranking while delineating $1{:}25$--$1{:}100$ visual imbalance and $0\to 1$ boundaries.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Asymmetric loss functions, binary classification, class imbalance, noisy labels, probability calibration, statistical validation.
+\end{IEEEkeywords}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+\IEEEPARstart{B}{inary} classification underpins mission-critical decision systems across clinical pathology screening \cite{veeling2018pcam}, financial fraud detection \cite{dalpozzolo2015creditcard}, public-health risk triage \cite{cdc2015diabetes}, and automated content moderation \cite{borkan2019civilcomments}. Across these domains, practitioners routinely rely on Binary Cross-Entropy (BCE) \cite{goodfellow2016deep} because it is a strictly proper scoring rule whose population risk minimizer equals the true posterior probability $\eta(x) = \Pr(y = 1 \mid x)$ \cite{reid2010composite}. Despite its foundational elegance, standard BCE exhibits two structural weaknesses when trained with finite-capacity neural networks under realistic deployment conditions.
+
+First, BCE treats positive ($y=1$) and negative ($y=0$) errors symmetrically and penalizes both without bound. When training labels contain asymmetric false-negative corruption ($1 \to 0$ flips, common when undetected fraud, subtle lesions, or missed toxic comments are recorded as negative), a model that correctly predicts a large positive logit $z \gg 0$ for a mislabeled negative receives an undamped logit gradient $|\partial \Lbce / \partial z| = \sigma(z) \to 1$, pulling the learned representation toward corrupted labels \cite{natarajan2013noisy,ghosh2017robust,chen2025imbalancednoise}. Under severe class imbalance, abundant majority-class negatives similarly dominate the gradient budget and depress minority recall \cite{lin2017focal,zhang2025longtailed}.
+
+Second, while a rich line of specialized loss functions has emerged to address imbalance and label noise---including class-weighted BCE \cite{ho2020rwce}, Focal Loss \cite{lin2017focal}, Generalized Cross-Entropy (GCE) \cite{zhang2018gce}, Symmetric Cross-Entropy (SCE) \cite{wang2019sce}, Asymmetric Loss (ASL) \cite{ridnik2021asl}, Asymmetric GCE (AGCE) \cite{zhou2023agce}, Noise-Aware Robust Loss \cite{ding2025narl}, and Joint Asymmetric Loss (JAL) \cite{wang2025jal}---these objectives introduce structural trade-offs. Nonlinear focal and active--passive objectives (Focal, SCE, ASL, AGCE, JAL) distort predicted probabilities without an analytic inverse \cite{mukhoti2020focalcal,dong2025calibration}, requiring held-out calibration data for post-hoc recalibration such as temperature scaling \cite{guo2017calibration,dong2025calibration}. Meanwhile, losses that do admit closed-form inverses either leave the $\eta = 0.5$ recall boundary unshifted (GCE, symmetric $\Lbceeps$, Label Smoothing) or leave the $y=0$ loss unbounded with unit tail gradients (WBCE, Logit Adjustment \cite{menon2021logitadj}). Conversely, merely lowering the decision threshold of a BCE-trained model at inference time preserves ranking but cannot mitigate representation corruption caused by $1 \to 0$ label noise during gradient descent.
+
+In this work, we introduce and rigorously analyze the domain-safe $C^1$ tangent-extended Asymmetric Generalized Logarithmic (AGL) loss. Starting from the compact single-logarithm expression $-\log((1 - y - \yhat + \epsilon)(-1)^y)$, we resolve its boundary singularity on $y=1, \yhat \le \epsilon$ via a minimal $C^1$ linear tangent extension below $p_0 = \epsilon + \delta$. Crucially, rather than treating $\epsilon$ as an infinitesimal numerical stabilizer ($\epsilon \approx 10^{-7}$, where AGL collapses toward BCE), we study non-trivial asymmetry margins $\epsilon \in [10^{-3}, 0.10]$ (default $\epsilon = 0.01$) and uncover two coupled mechanisms that distinguish AGL from both BCE and existing asymmetric/robust losses:
+\begin{enumerate}
+    \item \emph{Asymmetric logit-space gradient dynamics:} For $y = 1$, AGL amplifies hard false-negative gradients above BCE down to $p_0$ and continues smoothly with bounded slope $-1/\delta$ (eliminating \texttt{NaN} singularities, while attenuating extreme $\yhat < \delta$ logits). For $y = 0$, the loss is strictly bounded by $-\log\epsilon$ and its logit gradient is \emph{redescending}, decaying exponentially as $\mathcal{O}(e^{-z}/\epsilon) \to 0$ for confident false-positive logits ($z \to +\infty$) and thereby suppressing $1 \to 0$ label-noise outliers during optimization.
+    \item \emph{Analytically invertible uniform Bayes shift:} We prove that the population risk minimizer of AGL equals $\yhat^*(\eta) = \min(\eta + \epsilon, 1)$ across $\eta \in [\delta, 1]$. This single parameter $\epsilon$ simultaneously induces a uniform additive recall-favoring threshold shift ($\eta \ge 0.5 - \epsilon$) \emph{and} enables exact, zero-parameter linear probability de-biasing $\etacal = \clip(\yhat - \epsilon, 0, 1)$---a three-way combination (redescending $y=0$ damping, recall shift, and closed-form linear inverse) not jointly satisfied by any competing loss in Table~\ref{tab:loss_taxonomy}.
+\end{enumerate}
+
+\textbf{Contributions.} Our main contributions are fourfold:
+\begin{itemize}
+    \item \textbf{Rigorous Domain-Safe $C^1$ Formulation (Sec.~\ref{sec:method}):} We unify the notation and resolve the $y=1$ boundary singularity of the raw logarithmic form via a $C^1$ tangent extension, proving global convexity in $\yhat$, exact Lipschitz continuity ($L_{\yhat} = \max(1/\delta, 1/\epsilon)$), three-regime positive and redescending negative logit gradients (including logit-space tail concavity), and the complete piecewise Bayes-optimal minimizer on $[0, 1]$.
+    \item \textbf{Theory-to-Calibration Bridge (Sec.~\ref{sec:method-bayes}):} We connect the uniform $+\epsilon$ Bayes shift directly to expected calibration error (ECE) and prove zero-parameter closed-form recovery ($\etacal = \clip(\yhat - \epsilon, 0, 1)$), contrasting it analytically with symmetric $\epsilon$-smoothed BCE ($\Lbceeps$) and nonlinear focal/asymmetric losses.
+    \item \textbf{Large-Scale Multi-Domain Benchmark (Sec.~\ref{sec:protocol}--\ref{sec:results}):} We conduct a strictly matched 3-seed evaluation across 9 public tabular, vision, and text datasets up to 327k samples (18 model--dataset tasks) comparing AGL against 7 competitive baselines spanning 2016--2025 (BCE, Weighted BCE, Focal, GCE, ASL, AGCE, and JAL) under both fixed-threshold and validation-tuned (\texttt{Opt-F1}) protocols.
+    \item \textbf{Targeted Stress Tests \& Applicability Boundaries (Sec.~\ref{sec:results}--\ref{sec:discussion}):} Through dedicated calibration $\epsilon$-sweeps, controlled class imbalance ($1{:}1$ to $1{:}100$), symmetric/asymmetric label noise ($0\%$--$40\%$), optimizer invariance (AdamW, SGD+M, RMSProp), and two-level Dem\v{s}ar/Bayesian statistical tests, we establish clearly both where AGL excels and where standard BCE or symmetric noise-robust losses remain preferable.
+\end{itemize}
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+% =============================================================================
+
+\subsection{Imbalanced and Cost-Sensitive Binary Classification Losses}
+Class imbalance degrades BCE because majority negatives overwhelm positive gradients. Cost-sensitive reweighting---WBCE \cite{ho2020rwce} and Class-Balanced Loss \cite{cui2019classbalanced}---scales minority errors linearly, risking instability under extreme ratios (e.g., $1{:}100$ or $0.17\%$ fraud) and severe miscalibration. Focal Loss \cite{lin2017focal} weights BCE by $(1 - p_t)^\gamma$, PolyLoss \cite{leng2022polyloss} adds truncated $(1 - p_t)$ perturbations, Logit Adjustment \cite{menon2021logitadj} adds $\tau\log(\pi/(1-\pi))$ to logits for Fisher-consistent balanced error (preserving BCE's unbounded $y=0$ tail), and ASL \cite{ridnik2021asl} uses decoupled focusing ($\gamma_+ \ne \gamma_-$) plus margin clipping ($p_m = \max(p - m, 0)$) explicitly to damp mislabeled negatives. Recent \emph{IEEE TNNLS} work underscores this recall--noise--calibration tension \cite{zhang2025longtailed,jin2025falsenegatives,dong2025calibration}. Notably, even un-focused margin-only ASL ($\gamma_\pm=0, m>0$) hard-clips $y=0$ with a $C^0$ kink at $\yhat=m$, a constant $\yhat^*=m$ dead zone on $\eta\in[0,m/(1+m)]$ ($10\times$ wider than AGL's $[0,\eta_{\mathrm{crit}}]$), and a multiplicative $(1+m)\eta$ shift; AGL couples both branches smoothly via $C^1$ tangent continuation for a uniform additive $\eta+\epsilon$ shift.
+
+\subsection{Noise-Tolerant and Asymmetric Loss Functions}
+Unbounded cross-entropy is provably non-robust to label corruption \cite{natarajan2013noisy,ghosh2017robust}. Symmetric losses such as Mean Absolute Error (MAE) satisfy the Ghosh \emph{et al.} symmetry condition $\sum_k \mathcal{L}(k, \mathbf{p}) = C$ \cite{ghosh2017robust,charoenphakdee2019symmetric}, granting theoretical tolerance to uniform noise at the expense of severe optimization underfitting on complex architectures. Generalized Cross-Entropy (GCE) \cite{zhang2018gce} uses a Box--Cox transformation $(1 - p_t^q)/q$ to interpolate between BCE ($q \to 0$) and MAE ($q = 1$), whereas Symmetric Cross-Entropy (SCE) \cite{wang2019sce} augments CE with Reverse Cross-Entropy (RCE). Active--Passive Losses (APL) \cite{ma2020apl} combine a normalized active term (such as NCE) with a bounded passive term to prevent underfitting.
+
+More recently, Zhou \emph{et al.} \cite{zhou2023agce} generalized symmetric noise-tolerance theory to \emph{asymmetric} loss families---introducing Asymmetric GCE (AGCE), Asymmetric Unhinged Loss, and Asymmetric Exponential Loss---and proved conditions under which clean-label dominance holds without strict symmetry. Building directly on this line, Wang \emph{et al.} \cite{wang2025jal} proposed Joint Asymmetric Loss (JAL) at ICCV 2025, pairing active NCE with passive Asymmetric Mean Square Error (AMSE) to overcome both symmetric underfitting and asymmetric noise degradation. Within \emph{IEEE TNNLS}, Ding \emph{et al.} \cite{ding2025narl} introduced noise-aware regularization to boost robust loss tolerance, Chen \emph{et al.} \cite{chen2025imbalancednoise} tackled the coupled challenge of label noise over imbalanced subpopulations, and Yang \emph{et al.} \cite{yang2025cmi} constrained classification via conditional mutual information. In contrast to AGCE, JAL, and SCE---which apply identical functional shapes to both binary classes via $p_t = y\yhat + (1-y)(1-\yhat)$---AGL is \emph{class-asymmetric}: it selectively caps and redescends the $y=0$ branch while maintaining sharp logarithmic sensitivity on $y=1$, directly targeting asymmetric $1 \to 0$ false-negative corruption and recall-critical imbalance.
+
+\subsection{Probability Calibration and Proper Scoring Analysis}
+Modern deep networks are frequently overconfident even when trained with proper losses \cite{guo2017calibration}, assessed via Expected Calibration Error (ECE) \cite{naeini2015ece} and the strictly proper Brier score \cite{brier1950verification}. Label smoothing \cite{szegedy2016inception,muller2019labelsmoothing} (whose soft targets admit an affine inverse $\clip((\yhat - \alpha_{\mathrm{ls}}/2)/(1 - \alpha_{\mathrm{ls}}), 0, 1)$) and Focal Loss \cite{mukhoti2020focalcal} (which lacks an analytic inverse) act as implicit entropy regularizers on balanced vision tasks without shifting the $\eta = 0.5$ recall boundary. As surveyed recently in \emph{IEEE TNNLS} by Dong \emph{et al.} \cite{dong2025calibration}, probability calibration becomes even harder under class imbalance, where cost-sensitive reweighting and focal modifications systematically distort predicted probabilities. Table~\ref{tab:loss_taxonomy} summarizes twelve binary loss families: while symmetric $\Lbceeps$ and GCE ($q\in(0,1)$) also combine bounded redescending negative gradients with closed-form inverses (without recall shift), and WBCE/Logit Adjustment shift recall invertibly (without bounding $y=0$), AGL is the only loss in this taxonomy that jointly provides (i) a bounded redescending $y=0$ logit gradient, (ii) a uniform additive recall-favoring threshold shift ($\eta \ge 0.5-\epsilon$), and (iii) a zero-parameter linear calibration inverse on $[\delta, 1-\epsilon]$.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Theoretical Taxonomy of Twelve Binary Classification Loss Families Contrasting $y=0$ Boundedness, Negative-Branch Logit Gradient Tail, Recall Shift, Bayes Minimizer $\yhat^*(\eta)$, and Closed-Form Calibration Invertibility. Canonical ASL ($\gamma_->0, m>0$) Bounds $y=0$ at $-(1-m)^{\gamma_-}\log m$ With $\mathcal{O}(e^{-z})\to 0$ Tail ($\gamma_\pm=0$ Yields a $C^0$ Kink, $m/(1+m)$ Dead Zone, and Multiplicative $\min((1+m)\eta,1)$ Shift).}
+\label{tab:loss_taxonomy}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Loss Function} & \textbf{Params.} & \textbf{$y=0$ Bounded?} & \textbf{$|\partial\mathcal{L}/\partial z|_{y=0}$ ($z\!\to\!+\infty$)} & \textbf{Recall Shift?} & \textbf{Bayes Minimizer $\yhat^*(\eta)$} & \textbf{Closed-Form Calib.\ Inverse?} \\
+\midrule
+BCE \cite{goodfellow2016deep} & None & No ($\to\infty$) & $\to 1$ & No & $\eta$ (proper) & Identity ($\yhat$) \\
+$\Lbceeps$ (Sym.\ $\epsilon$-BCE) & $\epsilon$ & Yes ($-\log\epsilon$) & $\mathcal{O}(e^{-z}/\epsilon)\to 0$ & No & $\clip((1\!+\!2\epsilon)\eta-\epsilon, 0, 1)$ & Yes: $\clip(\frac{\yhat+\epsilon}{1+2\epsilon}, 0, 1)$ \\
+Label Smooth.\ \cite{szegedy2016inception} & $\alpha_{\mathrm{ls}}$ & No ($\to\infty$) & $\to 1-\alpha_{\mathrm{ls}}/2$ & No & $(1\!-\!\alpha_{\mathrm{ls}})\eta + \alpha_{\mathrm{ls}}/2$ & Yes: $\clip(\frac{\yhat-\alpha_{\mathrm{ls}}/2}{1-\alpha_{\mathrm{ls}}}, 0, 1)$ \\
+WBCE \cite{ho2020rwce} & $w_+$ & No ($\to\infty$) & $\to 1$ & Yes (mult.) & $\frac{w_+\eta}{w_+\eta + 1 - \eta}$ & Yes: $\frac{\yhat}{\yhat + w_+(1-\yhat)}$ \\
+Logit Adj.\ (2021) \cite{menon2021logitadj} & $\tau, \pi$ & No ($\to\infty$) & $\to 1$ & Yes (odds) & $\sigma(\mathrm{logit}(\eta)\!-\!\tau\log\frac{\pi}{1-\pi})$ & Yes: $\sigma(z\!+\!\tau\log\frac{\pi}{1-\pi})$ \\
+Focal (2017) \cite{lin2017focal} & $\gamma$ & No ($\to\infty$) & $\to 1$ & No & Implicit nonlinear & No (post-hoc required) \\
+GCE (2018) \cite{zhang2018gce} & $q$ & Yes ($1/q$) & $\mathcal{O}(e^{-qz})\to 0$ & No & $\frac{\eta^{1/(1-q)}}{\eta^{1/(1-q)}+(1-\eta)^{1/(1-q)}}$ & Yes: $\frac{\yhat^{1-q}}{\yhat^{1-q}+(1-\yhat)^{1-q}}$ \\
+SCE (2019) \cite{wang2019sce} & $\alpha,\beta,A$ & No (CE term) & $\to \alpha$ & No & Implicit nonlinear & No (post-hoc required) \\
+ASL (2021) \cite{ridnik2021asl} & $\gamma_+,\gamma_-,m$ & Yes ($m\!>\!0$) & $\mathcal{O}(e^{-z})\to 0$ ($m\!>\!0$) & Yes (asym.) & Implicit asymmetric & No (post-hoc required) \\
+AGCE (2023) \cite{zhou2023agce} & $a, q$ & Yes & $\mathcal{O}(e^{-z})\to 0$ & No & Implicit ($a,q$-dep.) & No (post-hoc required) \\
+JAL (2025) \cite{wang2025jal} & $\alpha,\beta,a$ & Yes & $\mathcal{O}(e^{-z})\to 0$ & No & Implicit (NCE+AMSE) & No (post-hoc required) \\
+\midrule
+\textbf{AGL (Ours)} & $\epsilon$ ($\delta\!=\!\max(0.1\epsilon,10^{-6})$) & \textbf{Yes ($-\log\epsilon$)} & \textbf{$\mathcal{O}(e^{-z}/\epsilon)\to 0$} & \textbf{Yes ($-\epsilon$ add.)} & \textbf{$\min(\eta + \epsilon, 1)$ on $[\delta, 1]$} & \textbf{Yes: $\clip(\yhat - \epsilon, 0, 1)$} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% =============================================================================
+\section{Mathematical Formulation and Theoretical Analysis of AGL}
+\label{sec:method}
+% =============================================================================
+
+\subsection{Notation and Domain-Safe \texorpdfstring{$C^1$}{C1} Tangent Extension}
+\label{sec:method-form}
+
+Let $y \in \{0, 1\}$ denote the binary ground-truth label, $z \in \mathbb{R}$ the raw logit output of a neural network, $\yhat = \sigma(z) = (1 + e^{-z})^{-1} \in (0, 1)$ the predicted positive probability, and $\eta(x) = \Pr(y = 1 \mid x) \in [0, 1]$ the true conditional positive probability. The raw Asymmetric Generalized Logarithmic (AGL) objective unifies both binary classes into a single logarithmic expression parameterized by an asymmetry margin $\epsilon \in (0, 0.5)$:
+\begin{equation}
+\label{eq:agl_raw}
+\begin{aligned}
+\Lagl^{\mathrm{raw}}(y, \yhat; \epsilon)
+&= -\log\!\Big((1 - y - \yhat + \epsilon)(-1)^y\Big) \\
+&= \begin{cases}
+-\log(\yhat - \epsilon), & y = 1, \\
+-\log(1 - \yhat + \epsilon), & y = 0.
+\end{cases}
+\end{aligned}
+\end{equation}
+
+\textbf{Boundary Singularity Analysis.} Inspecting \eqref{eq:agl_raw} reveals an essential domain asymmetry overlooked by naive implementations. For $y = 0$, the logarithm argument satisfies $1 - \yhat + \epsilon \ge \epsilon > 0$ across the entire closed interval $\yhat \in [0, 1]$, yielding a smooth, strictly finite loss bounded above by $-\log\epsilon$. For $y = 1$, however, the argument $\yhat - \epsilon$ vanishes at $\yhat = \epsilon$ and becomes negative for $\yhat < \epsilon$, causing a logarithmic singularity and \texttt{NaN} values whenever a misclassified positive receives $\yhat \le \epsilon$. While setting $\epsilon = 10^{-7}$ hides this singularity on easy tasks, doing so eliminates any meaningful asymmetry relative to BCE. Conversely, naively clamping $\max(\yhat - \epsilon, \delta)$ inside the logarithm destroys gradients ($\partial \mathcal{L} / \partial \yhat = 0$) for all $\yhat < \epsilon + \delta$, trapping hard false negatives at zero gradient.
+
+To preserve the exact unified form \eqref{eq:agl_raw} everywhere on its safe interior while guaranteeing global finiteness, convexity in $\yhat$, and $C^1$ smoothness on $\yhat \in [0, 1]$, we introduce a transition knot $p_0 = \epsilon + \delta < 1$ with default tangent floor $\delta = \max(0.1\epsilon, 10^{-6})$ and replace the singular region $y=1, \yhat < p_0$ with the first-order tangent line to $-\log(\yhat - \epsilon)$ at $\yhat = p_0$:
+\begin{equation}
+\label{eq:agl_c1}
+\Lagl(y, \yhat) =
+\begin{cases}
+-\log(\yhat - \epsilon), & y = 1,\; \yhat \ge p_0, \\
+-\log\delta - \dfrac{\yhat - p_0}{\delta}, & y = 1,\; \yhat < p_0, \\[6pt]
+-\log(1 - \yhat + \epsilon), & y = 0.
+\end{cases}
+\end{equation}
+Throughout the remainder of this paper, AGL refers exclusively to the domain-safe $C^1$ formulation \eqref{eq:agl_c1}, written compactly as $\Lagl(y, \yhat) \equiv \Lagl(y, \yhat; \epsilon, \delta)$. For $\epsilon = 0.01$ ($\delta = 10^{-3}$, $p_0 = 0.011$), \eqref{eq:agl_c1} coincides identically with the unified form \eqref{eq:agl_raw} for every $y = 0$ sample and every $y = 1$ sample with $\yhat \ge 0.011$, while remaining smooth and well-posed on $[0, 0.011)$. In automatic differentiation, the logarithmic branch is evaluated via $-\log(\max(\yhat - \epsilon, \delta))$ inside a branch selector $\mathbf{1}_{\{\yhat \ge p_0\}}$ so that unused branches never generate $0\times\infty=\texttt{NaN}$ backward gradients. Note that for $y = 0$ and $\yhat < \epsilon$, $-\log(1 - \yhat + \epsilon) \in [-\log(1+\epsilon), 0)$; adding the label-independent constant $\log(1 + \epsilon)$ shifts the $y = 0$ branch range to $[0, \log((1+\epsilon)/\epsilon)]$ (shifting $y = 1$ by the same constant) without altering any derivative, minimizer, or optimization trajectory.
+
+\subsection{Regularity, Convexity, and Lipschitz Bound}
+\label{sec:method-regularity}
+
+\begin{theorem}[Global $C^1$ Smoothness, $\yhat$-Convexity, and Lipschitz Continuity]
+\label{thm:regularity}
+For any $\epsilon \in (0, 0.5)$ and $\delta \in (0, 1 - \epsilon)$ with $p_0 = \epsilon + \delta$, the AGL loss $\Lagl(y, \yhat; \epsilon, \delta)$ in \eqref{eq:agl_c1} satisfies:
+\begin{enumerate}
+    \item \textbf{$C^1$ differentiability on $[0, 1]$:} Both branches are continuously differentiable everywhere on $[0, 1]$, with exact first derivatives
+    \begin{align}
+    \frac{\partial \Lagl(1, \yhat)}{\partial \yhat} &=
+    \begin{cases}
+    -\dfrac{1}{\yhat - \epsilon}, & \yhat \ge p_0, \\[6pt]
+    -\dfrac{1}{\delta}, & \yhat < p_0,
+    \end{cases} \label{eq:dL_dp_pos} \\
+    \frac{\partial \Lagl(0, \yhat)}{\partial \yhat} &= \frac{1}{1 - \yhat + \epsilon}. \label{eq:dL_dp_neg}
+    \end{align}
+    \item \textbf{Global convexity in $\yhat$:} For every $y \in \{0, 1\}$, $\Lagl(y, \cdot)$ is convex on $[0, 1]$ (strictly convex on $[0, 1]$ for $y = 0$ and on $[p_0, 1]$ for $y = 1$), with weak second derivatives $\frac{\partial^2 \Lagl(1, \yhat)}{\partial \yhat^2} = (\yhat - \epsilon)^{-2}\mathbf{1}_{\{\yhat > p_0\}} \ge 0$ and $\frac{\partial^2 \Lagl(0, \yhat)}{\partial \yhat^2} = (1 - \yhat + \epsilon)^{-2} > 0$.
+    \item \textbf{Exact Lipschitz bound:} $\Lagl(y, \cdot)$ is $L_{\yhat}$-Lipschitz continuous on $[0, 1]$ with constant $L_{\yhat} = \max(1/\delta, 1/\epsilon)$ (equal to $1/\delta$ whenever $\delta \le \epsilon$, which holds for the default $\delta = \max(0.1\epsilon, 10^{-6})$ at all $\epsilon \ge 10^{-6}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+For $y = 0$, $1 - \yhat + \epsilon \in [\epsilon, 1 + \epsilon]$ is bounded strictly away from zero on $[0, 1]$, so $-\log(1 - \yhat + \epsilon)$ is $C^\infty$ with first derivative $(1 - \yhat + \epsilon)^{-1} \in [(1+\epsilon)^{-1}, \epsilon^{-1}]$ and strictly positive second derivative $(1 - \yhat + \epsilon)^{-2} \ge (1 + \epsilon)^{-2} > 0$. For $y = 1$, evaluating left- and right-hand limits at $\yhat = p_0 = \epsilon + \delta$ yields
+\begin{align*}
+\lim_{\yhat \to p_0^+} \Lagl(1, \yhat)
+  &= -\log\delta = \lim_{\yhat \to p_0^-} \Lagl(1, \yhat), \\
+\lim_{\yhat \to p_0^+} \partial_{\yhat}\Lagl(1, \yhat)
+  &= -\frac{1}{\delta} = \lim_{\yhat \to p_0^-} \partial_{\yhat}\Lagl(1, \yhat),
+\end{align*}
+establishing $C^1$ continuity across $p_0$. Because $\partial \Lagl(1, \yhat) / \partial \yhat$ is continuous and monotonically non-decreasing on $[0, 1]$ (constant $-1/\delta$ on $[0, p_0]$ and strictly increasing from $-1/\delta$ to $-(1-\epsilon)^{-1}$ on $[p_0, 1]$), $\Lagl(1, \cdot)$ is convex on $[0, 1]$ with $\max_{\yhat \in [0, 1]} |\partial \Lagl(1, \yhat) / \partial \yhat| = 1/\delta$. Taking the maximum gradient norm across $y \in \{0, 1\}$ yields $L_{\yhat} = \max(1/\delta, 1/\epsilon)$.
+\end{IEEEproof}
+
+\subsection{Asymmetric Logit-Space Gradient Dynamics}
+\label{sec:method-gradients}
+
+Because deep neural networks backpropagate with respect to raw logits $z$ through the sigmoid link $\yhat = \sigma(z)$ with $\frac{d\yhat}{dz} = \yhat(1-\yhat)$, probability-space inspection alone obscures optimization behavior. Applying the chain rule to \eqref{eq:dL_dp_pos}--\eqref{eq:dL_dp_neg} exposes the core mechanistic difference between AGL and BCE.
+
+\begin{proposition}[Three-Regime Positive Gradients, Redescending Negative Damping, and Logit-Space Concavity]
+\label{prop:logit_grad}
+Let $\yhat = \sigma(z)$ with $z \in \mathbb{R}$. The logit-space gradients of AGL are
+\begin{align}
+\frac{\partial \Lagl(1, \sigma(z))}{\partial z} &=
+\begin{cases}
+-\dfrac{\yhat(1 - \yhat)}{\yhat - \epsilon}, & \yhat \ge p_0, \\[6pt]
+-\dfrac{\yhat(1 - \yhat)}{\delta}, & \yhat < p_0,
+\end{cases} \label{eq:dL_dz_pos} \\
+\frac{\partial \Lagl(0, \sigma(z))}{\partial z} &= \frac{\yhat(1 - \yhat)}{1 - \yhat + \epsilon}. \label{eq:dL_dz_neg}
+\end{align}
+Consequently, for every $\epsilon \in (0, 0.5)$ and $\delta \in (0, 1-\epsilon)$ with $p_0 = \epsilon + \delta$:
+\begin{enumerate}
+    \item \textbf{Three-regime positive gradient ($y = 1$):} (a) On $[p_0, 1)$, $|\partial \Lagl(1, \sigma(z)) / \partial z| = \frac{\yhat}{\yhat - \epsilon}(1 - \yhat) > 1 - \yhat = |\partial \Lbce(1, \sigma(z)) / \partial z|$ is strictly decreasing in $\yhat$. (b) On $[\delta, p_0)$, $|\partial \Lagl / \partial z| = \frac{\yhat}{\delta}(1-\yhat) \ge 1 - \yhat$ increases monotonically toward a finite peak $\frac{p_0(1-p_0)}{\delta}$ at $\yhat = p_0$ whenever $p_0 \le 0.5$ (equaling $11(1-p_0)$ under $\delta = 0.1\epsilon$). (c) On the extreme negative tail $\yhat \in (0, \delta)$, $|\partial \Lagl / \partial z| < 1 - \yhat$ drops strictly below BCE and vanishes exponentially as $\mathcal{O}(e^z/\delta) \to 0$ as $z \to -\infty$.
+    \item \textbf{Bounded redescending negative gradient ($y = 0$):} Across all $z \in \mathbb{R}$, $|\partial \Lagl(0, \sigma(z)) / \partial z| < \yhat = |\partial \Lbce(0, \sigma(z)) / \partial z|$. Moreover, as $z \to +\infty$ (confident false positives or $1 \to 0$ mislabeled positives), $1 - \yhat \sim e^{-z}$ and
+    \begin{equation}
+    \label{eq:redescending}
+    \frac{\partial \Lagl(0, \sigma(z))}{\partial z}
+    = \frac{\yhat(1 - \yhat)}{1 - \yhat + \epsilon}
+    \sim \frac{e^{-z}}{\epsilon} \xrightarrow{z \to +\infty} 0,
+    \end{equation}
+    whereas $\frac{\partial \Lbce(0, \sigma(z))}{\partial z} = \yhat \to 1$. The negative logit gradient achieves its unique finite maximum at $\yhat_{\max} = 1 + \epsilon - \sqrt{\epsilon(1+\epsilon)}$ with peak value $1 + 2\epsilon - 2\sqrt{\epsilon(1+\epsilon)} < 1$.
+    \item \textbf{Logit-space tail concavity:} Unlike BCE (which is globally convex in $z$), $\Lagl(y, \sigma(z))$ is strictly concave in $z$ on both extreme tails: on $\yhat > \yhat_{\max}$ for $y = 0$ and on $\yhat < \min(p_0, 0.5)$ for $y = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Equations \eqref{eq:dL_dz_pos}--\eqref{eq:dL_dz_neg} follow directly from multiplying \eqref{eq:dL_dp_pos}--\eqref{eq:dL_dp_neg} by $d\yhat/dz = \yhat(1-\yhat)$. For $y = 1$ on $[p_0, 1)$, $\yhat > \yhat - \epsilon > 0$ gives $\frac{\yhat}{\yhat - \epsilon} > 1$, and $m(\yhat) = \frac{\yhat(1-\yhat)}{\yhat-\epsilon}$ satisfies $m'(\yhat) = -\frac{\yhat^2 - 2\epsilon\yhat + \epsilon}{(\yhat-\epsilon)^2} < 0$ because its numerator quadratic has discriminant $4\epsilon(\epsilon - 1) < 0$ for $\epsilon \in (0, 0.5)$. On $(0, p_0)$, $|\partial\Lagl/\partial z| = \frac{\yhat}{\delta}(1-\yhat)$ exceeds BCE $1-\yhat$ iff $\yhat > \delta$, increases monotonically for $\yhat < \min(p_0, 0.5)$ (where $\frac{\partial^2 \Lagl(1,\sigma(z))}{\partial z^2} = -\delta^{-1}(1-2\yhat)\yhat(1-\yhat) < 0$), attains peak $\frac{p_0(1-p_0)}{\delta}$ at $\yhat = p_0$ when $p_0 \le 0.5$, and decays as $\frac{e^z}{\delta}\to 0$ as $z \to -\infty$. For $y = 0$, $1 - \yhat + \epsilon > 1 - \yhat$ gives $\frac{\yhat(1-\yhat)}{1-\yhat+\epsilon} < \yhat$. Differentiating $g(\yhat) = \frac{\yhat(1-\yhat)}{1-\yhat+\epsilon}$ w.r.t.\ $\yhat$ yields $g'(\yhat) = \frac{\yhat^2 - 2(1+\epsilon)\yhat + (1+\epsilon)}{(1-\yhat+\epsilon)^2}$, whose unique root in $(0, 1)$ is $\yhat_{\max} = 1 + \epsilon - \sqrt{\epsilon(1+\epsilon)}$ with value $g(\yhat_{\max}) = 1 + 2\epsilon - 2\sqrt{\epsilon(1+\epsilon)} < 1$. Because $g'(\yhat) < 0$ for $\yhat > \yhat_{\max}$, $\frac{\partial^2\Lagl(0,\sigma(z))}{\partial z^2} = g'(\yhat)\yhat(1-\yhat) < 0$ on that tail. Finally, $1 - \yhat = (1 + e^z)^{-1} \sim e^{-z}$ as $z \to +\infty$ yields \eqref{eq:redescending}.
+\end{IEEEproof}
+
+\textbf{Mechanistic Implication for Label Noise.} Proposition~\ref{prop:logit_grad} explains why AGL cannot be replicated by post-hoc threshold tuning of BCE. Under asymmetric $1 \to 0$ false-negative noise (where true positives are erroneously annotated as $y = 0$), a clean model assigns a large logit $z \gg 0$ to such samples. BCE applies a full unit gradient $+1$ that pulls the decision boundary toward the corrupted label; by contrast, AGL's redescending negative gradient decays toward zero (e.g., at $\epsilon = 0.05$ and $z = +12$, $|\partial \Lagl/\partial z| = 1.23 \times 10^{-4}$ vs.\ $0.999994$ for BCE), automatically ignoring confident $1 \to 0$ outliers during gradient descent. Conversely, under $0 \to 1$ false-positive noise, the amplified $y=1$ branch increases sensitivity to mislabeled positives---defining an explicit, theoretically predictable applicability boundary that we verify empirically in Sec.~\ref{sec:results}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig1_agl_theory_asymmetry.pdf}
+\caption{Theoretical characterization of AGL. \textbf{(a)} Probability-space loss shapes ($\epsilon=0.08$, illustrative $\delta=0.015$): $y=1$ preserves sharp logarithmic growth down to $p_0 = \epsilon + \delta$ with a smooth $C^1$ tangent extension below $p_0$, while $y=0$ is strictly bounded by $-\log\epsilon$. \textbf{(b)} Unclipped logit-space gradient magnitudes $|\partial \mathcal{L} / \partial z|$ at $\epsilon = 0.05$ ($\delta = 0.005$): top shows $y=1$ peaking at $10.4$ ($z=-2.84$) before dropping below BCE on $\yhat<\delta$ ($\mathcal{O}(e^z/\delta)\to 0$); bottom shows $y=0$ redescending as $\mathcal{O}(e^{-z}/\epsilon)\to 0$ vs.\ BCE $\to 1$; shaded regions mark strict logit-space concavity (Proposition~\ref{prop:logit_grad}). \textbf{(c)} Exact piecewise Bayes-optimal predictors $\yhat^*(\eta)$ from \eqref{eq:bayes_exact}: AGL drops smoothly to $0$ on $[0, \delta)$ and follows $\min(\eta+\epsilon, 1)$ on $[\delta, 1]$, lowering the $0.5$ threshold to $\eta = 0.5 - \epsilon$, unlike symmetric $\Lbceeps$ which leaves $\eta = 0.5$ unshifted. \textbf{(d)} Calibration distortion vs.\ zero-parameter closed-form recovery: unlike Focal Loss's uninvertible nonlinear distortion, $\etacal = \clip(\yhat - \epsilon, 0, 1)$ recovers $\eta$ identically on $[\delta, 1-\epsilon]$.}
+\label{fig:agl_theory}
+\end{figure*}
+
+\subsection{Constrained Bayes-Optimal Minimizer and Closed-Form Calibration Recovery}
+\label{sec:method-bayes}
+
+We now connect AGL's formulation directly to decision-threshold shift and probability calibration by deriving the exact minimizer of conditional expected risk $R(\yhat \mid \eta) = \eta \Lagl(1, \yhat) + (1 - \eta)\Lagl(0, \yhat)$ over $\yhat \in [0, 1]$.
+
+\begin{theorem}[Exact Piecewise Bayes-Optimal Predictor and Closed-Form De-Biasing]
+\label{thm:bayes}
+Let $\epsilon \in (0, 0.5)$, $\delta \in (0, 1-\epsilon)$, $p_0 = \epsilon + \delta$, and define the critical lower threshold $\eta_{\mathrm{crit}} = \frac{\delta}{1 + \epsilon + \delta} < \delta$. For any true conditional probability $\eta \in [0, 1]$, the unique minimizer $\yhat^*_{\mathrm{AGL}}(\eta) = \arg\min_{\yhat \in [0, 1]} R(\yhat \mid \eta)$ is
+\begin{equation}
+\label{eq:bayes_exact}
+\yhat^*_{\mathrm{AGL}}(\eta) =
+\begin{cases}
+0, & 0 \le \eta \le \eta_{\mathrm{crit}}, \\[4pt]
+1 + \epsilon - \dfrac{1 - \eta}{\eta}\delta, & \eta_{\mathrm{crit}} < \eta < \delta, \\[8pt]
+\min(\eta + \epsilon,\; 1), & \delta \le \eta \le 1.
+\end{cases}
+\end{equation}
+Consequently:
+\begin{enumerate}
+    \item \textbf{Uniform recall-favoring threshold shift:} Whenever $\epsilon < 0.5$ and $\delta \le 0.5 - \epsilon$, the standard $0.5$ decision rule $\yhat^*_{\mathrm{AGL}}(\eta) \ge 0.5$ is equivalent to $\eta \ge 0.5 - \epsilon$.
+    \item \textbf{Bounded raw calibration bias:} For all $\eta \in [0, 1]$, $|\yhat^*_{\mathrm{AGL}}(\eta) - \eta| \le \max(\eta_{\mathrm{crit}}, \epsilon)$, which simplifies to $|\yhat^*_{\mathrm{AGL}}(\eta) - \eta| \le \epsilon$ and $\mathrm{ECE}(\yhat^*_{\mathrm{AGL}}) \le \epsilon$ whenever $\delta \le \epsilon$ (satisfied by the default $\delta = \max(0.1\epsilon, 10^{-6})$ for all $\epsilon \ge 10^{-6}$).
+    \item \textbf{Zero-parameter closed-form calibration recovery:} Defining the de-biased estimator
+    \begin{equation}
+    \label{eq:agl_cal}
+    \etacal = \clip(\yhat - \epsilon,\; 0,\; 1),
+    \end{equation}
+    we obtain $\etacal(\yhat^*_{\mathrm{AGL}}(\eta)) = \eta$ \emph{identically} for every $\eta \in [\delta, 1 - \epsilon]$ (covering $98.9\%$ of $[0, 1]$ at $\epsilon = 0.01, \delta = 10^{-3}$), with worst-case boundary error bounded by $\delta$ on $[0, \delta)$ and by $\epsilon$ on $(1 - \epsilon, 1]$ where the upper probability saturation $\min(\eta + \epsilon, 1) = 1$ clips.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+By Theorem~\ref{thm:regularity}, $R(\cdot \mid \eta)$ is $C^1$ and strictly convex on $[0, 1]$ (since $1-\eta > 0$ for $\eta < 1$, and for $\eta = 1$, $R$ is strictly decreasing with unique minimizer $\yhat^* = 1$). Evaluating $R'(\yhat) = \eta \frac{\partial \Lagl(1, \yhat)}{\partial \yhat} + (1 - \eta)\frac{\partial \Lagl(0, \yhat)}{\partial \yhat}$ at the transition knot $p_0 = \epsilon + \delta$ gives
+\[
+R'(p_0) = -\frac{\eta}{\delta} + \frac{1 - \eta}{1 - \delta} = \frac{\delta - \eta}{\delta(1 - \delta)}.
+\]
+\emph{Case 1 ($\eta \ge \delta$):} $R'(p_0) \le 0$, so by convexity $\yhat^* \in [p_0, 1]$. On $[p_0, 1]$, setting $R'(\yhat) = -\frac{\eta}{\yhat - \epsilon} + \frac{1 - \eta}{1 - \yhat + \epsilon} = 0$ yields $\eta(1 - \yhat + \epsilon) = (1 - \eta)(\yhat - \epsilon) \implies \yhat = \eta + \epsilon$. Because $\yhat \le 1$, clamping at the upper boundary gives $\yhat^* = \min(\eta + \epsilon, 1)$.
+
+\emph{Case 2 ($0 \le \eta < \delta$):} $R'(p_0) > 0$, so $\yhat^* \in [0, p_0)$. On $[0, p_0)$, $R'(\yhat) = -\frac{\eta}{\delta} + \frac{1 - \eta}{1 - \yhat + \epsilon}$. At $\yhat = 0$, $R'(0) \ge 0 \iff \frac{1 - \eta}{1 + \epsilon} \ge \frac{\eta}{\delta} \iff \eta \le \frac{\delta}{1 + \epsilon + \delta} = \eta_{\mathrm{crit}}$, yielding $\yhat^* = 0$. For $\eta \in (\eta_{\mathrm{crit}}, \delta)$, solving $R'(\yhat) = 0$ yields $\yhat^* = 1 + \epsilon - \frac{1-\eta}{\eta}\delta \in (0, p_0)$.
+
+The threshold shift ($\eta + \epsilon \ge 0.5 \iff \eta \ge 0.5 - \epsilon$) follows immediately. For the raw bias bound, on $(\eta_{\mathrm{crit}}, \delta)$ the signed error $f(\eta) = \yhat^*(\eta) - \eta = 1 + \epsilon - \frac{1-\eta}{\eta}\delta - \eta$ satisfies $f'(\eta) = \frac{\delta}{\eta^2} - 1 > 0$ (since $\eta < \delta < 1$), increasing strictly from $-\eta_{\mathrm{crit}}$ to $+\epsilon$; combined with $[0, \eta_{\mathrm{crit}}]$ ($f(\eta) = -\eta \in [-\eta_{\mathrm{crit}}, 0]$) and $[\delta, 1]$ ($f(\eta) \in [0, \epsilon]$), this yields $|\yhat^* - \eta| \le \max(\eta_{\mathrm{crit}}, \epsilon)$ (equal to $\epsilon$ whenever $\delta \le \epsilon$). Consequently, every calibration bin $B_m$ satisfies $|\mathbb{E}[\yhat^* - y \mid \yhat^* \in B_m]| = |\mathbb{E}[\yhat^*(\eta) - \eta \mid \yhat^* \in B_m]| \le \epsilon$, establishing population $\mathrm{ECE}(\yhat^*_{\mathrm{AGL}}) \le \epsilon$. Finally, $\clip((\eta + \epsilon) - \epsilon, 0, 1) = \eta$ on $[\delta, 1 - \epsilon]$; on $[0, \delta)$, $\yhat^*(\eta) \le \epsilon \iff \eta \le \frac{\delta}{1+\delta}$ (giving $|\etacal - \eta| = \eta \le \frac{\delta}{1+\delta}$), while for $\eta \in (\frac{\delta}{1+\delta}, \delta)$, $\etacal - \eta = (1-\eta)(1 - \delta/\eta) \in (-\frac{\delta}{1+\delta}, 0)$, so $|\etacal - \eta| \le \frac{\delta}{1+\delta} < \delta$ throughout $[0, \delta)$.
+\end{IEEEproof}
+
+\textbf{Contrast with Symmetric $\Lbceeps$ and Focal Loss.} Replacing the asymmetric shift in \eqref{eq:agl_raw} with the standard symmetric numerical stabilizer $\Lbceeps(y, \yhat) = -y\log(\yhat + \epsilon) - (1-y)\log(1-\yhat+\epsilon)$ produces the Bayes minimizer $\yhat^*_{\mathrm{BCE},\epsilon}(\eta) = \clip(\eta + \epsilon(2\eta - 1), 0, 1)$, which pushes predictions outward away from $0.5$ without shifting the $\eta = 0.5$ decision boundary at all (Fig.~\ref{fig:agl_theory}(c)). Meanwhile, Focal Loss \cite{lin2017focal} bends $\yhat^*(\eta)$ nonlinearly toward $0.5$ with no analytic inverse (Fig.~\ref{fig:agl_theory}(d)). Thus, AGL uniquely couples a uniform, linearly invertible recall-favoring shift to a bounded redescending negative gradient.
+
+\begin{remark}[Computational Parity with BCE]
+\label{rem:complexity}
+Evaluating \eqref{eq:agl_c1} requires only $\mathcal{O}(1)$ elementwise scalar operations per sample (one logarithm, one linear branch, and one branch selection), matching the asymptotic and practical cost of standard BCE. Because loss evaluation accounts for a negligible fraction of total forward/backward compute in deep neural architectures, we treat computational parity with BCE as a practical deployment guarantee rather than an efficiency claim, and report empirical wall-clock times per run in the supplementary material.
+\end{remark}
+
+% =============================================================================
+\section{Experimental Protocol}
+\label{sec:protocol}
+% =============================================================================
+
+To provide rigorous, generalizable evidence beyond small toy benchmarks, we design a unified multi-domain evaluation protocol consisting of five experimental suites: (1) \textbf{Main Multi-Domain Benchmark} across 9 large datasets (18 model--dataset tasks), (2) \textbf{Calibration $\epsilon$-Sweep} validating Theorem~\ref{thm:bayes} and \eqref{eq:agl_cal}, (3) \textbf{Controlled Imbalance Sweep} ($1{:}1 \to 1{:}100$), (4) \textbf{Controlled Label-Noise Sweep} ($0\%/20\%/40\%$ across asymmetric $1\to 0$, symmetric, and asymmetric $0\to 1$ noise), and (5) \textbf{Optimizer Invariance Check} (AdamW, SGD+Momentum, RMSProp). Legacy 500-epoch small-scale benchmarks (MNIST 0/1, Fashion-MNIST, Titanic) are permanently archived in the companion repository and documented in Supplementary Appendix~E for continuity with Submission~1.
+
+\subsection{Multi-Domain Datasets and Preprocessing Invariants}
+\label{sec:protocol-data}
+
+Table~\ref{tab:datasets} details all datasets spanning tabular, computer vision, and natural language processing domains, ranging from 23.4k to 327.7k samples and covering both balanced tasks and severe real-world class imbalance (down to $0.17\%$ positives in ULB Credit Card Fraud). Three strict data invariants are enforced across every experiment:
+\begin{enumerate}
+    \item \emph{Fixed deterministic splits:} Train, validation, and test partitions are generated once with fixed stratified seed 42 and kept identical across all loss functions and training seeds. For GLUE SST-2 \cite{socher2013sst2}, whose official test labels are hidden, we follow standard NLP evaluation by holding out $10\%$ of train for validation and evaluating on the official 872-sample GLUE dev set as held-out test. For CivilComments \cite{borkan2019civilcomments}, we construct a deterministic stratified 90k subset (60k train / 10k val / 20k test; binary toxicity $\ge 0.5$).
+    \item \emph{Train-only fitting:} Feature scalers (\texttt{StandardScaler} on tabular data) are fitted exclusively on training splits; all image/text preprocessing uses standard ImageNet normalization or pretrained WordPiece tokenization (\texttt{bert-base-uncased}, shared identically by BERT, DistilBERT, and BiLSTM).
+    \item \emph{Train-only perturbations:} In the controlled imbalance and label-noise suites (run on Adult and binary CIFAR-10 Cat vs.\ Dog), subsampling and label flipping are applied strictly to training splits; validation and test splits remain completely clean and unmodified so metrics are directly comparable across perturbation levels.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Multi-Domain Benchmark Datasets, Training Class Balance (\textbf{Tr.\ Pos.\ \%}), Model Architectures, and Training Hyperparameters. For GLUE SST-2, the Official 872-Sample Dev Test Split Is $50.9\%$ Positive.}
+\label{tab:datasets}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{llrrclcccl}
+\toprule
+\textbf{Dataset} & \textbf{Domain} & \textbf{$N$} & \textbf{Tr.\ Pos.\ \%} & \textbf{Split (Tr/Va/Te)} & \textbf{Models} & \textbf{Ep.} & \textbf{LR} & \textbf{Batch} & \textbf{Select} \\
+\midrule
+Adult \cite{kohavi1996adult} & Tabular & 48,842 & 23.9\% & 34.2k/7.3k/7.3k & TabularMLP & 40 & $10^{-3}$ & 256 & F1 \\
+CDC Diabetes \cite{cdc2015diabetes} & Tabular & 253,680 & 13.9\% & 177.6k/38.1k/38.1k & TabularMLP & 40 & $10^{-3}$ & 512 & PR-AUC \\
+Credit Card \cite{dalpozzolo2015creditcard} & Tabular & 284,807 & 0.17\% & 199.4k/42.7k/42.7k & TabularMLP & 40 & $10^{-3}$ & 512 & PR-AUC \\
+\midrule
+Cats vs.\ Dogs \cite{elson2007asirra} & Vision ($224^2$) & 23,410 & 50.0\% & 17.6k/2.9k/2.9k & ResNet-18, EffNet-B0 & 10 & $3\!\times\!10^{-4}$ & 64 & F1 \\
+PCam \cite{veeling2018pcam} & Vision ($96^2$) & 327,680 & 50.0\% & 262.1k/32.8k/32.8k & ResNet-18, EffNet-B0 & 5 & $3\!\times\!10^{-4}$ & 128 & F1 \\
+CelebA (Eyeglasses) \cite{liu2015celeba} & Vision ($128^2$) & 202,599 & 6.5\% & 162.8k/19.9k/20.0k & ResNet-18, EffNet-B0 & 5 & $3\!\times\!10^{-4}$ & 128 & PR-AUC \\
+\midrule
+SST-2 \cite{socher2013sst2} & Text ($L\!=\!128$) & 68,221 & 55.8\% & 60.6k/6.7k/872 & BERT, DistilBERT, BiLSTM & 3/3/15 & $2\!\times\!10^{-5}$/$10^{-3}$ & 32/64 & F1 \\
+IMDB \cite{maas2011imdb} & Text ($L\!=\!256$) & 50,000 & 50.0\% & 22.5k/2.5k/25.0k & BERT, DistilBERT, BiLSTM & 3/3/15 & $2\!\times\!10^{-5}$/$10^{-3}$ & 32/64 & F1 \\
+CivilComments \cite{borkan2019civilcomments} & Text ($L\!=\!160$) & 90,000 & 8.0\% & 60.0k/10.0k/20.0k & BERT, DistilBERT, BiLSTM & 3/3/15 & $2\!\times\!10^{-5}$/$10^{-3}$ & 32/64 & PR-AUC \\
+\midrule
+CIFAR-10 Bin.\ (Abl.) \cite{krizhevsky2009cifar} & Vision ($32^2$) & 12,000 & 50.0\% & 8.5k/1.5k/2.0k & CIFAR ResNet-18 & 30 & $10^{-3}$ & 128 & F1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Competing Loss Baselines (2016--2025)}
+\label{sec:protocol-baselines}
+
+Every model outputs raw scalar logits $z \in \mathbb{R}$ consumed in \texttt{float32} by all loss functions to guarantee identical numerical precision and avoid half-precision underflow. Our primary benchmark evaluates \textbf{8 losses}:
+\begin{itemize}
+    \item \textbf{BCE} \cite{goodfellow2016deep}: Standard numerically stable \texttt{BCEWithLogits}.
+    \item \textbf{WBCE} \cite{ho2020rwce}: Positive class weight $w_+ = \min(50, \max(1, (1-\pi)/\pi))$ computed from training positive rate $\pi$ (reducing to $w_+ = 1$, identical to BCE, on the 10 balanced or positive-majority main tasks).
+    \item \textbf{Focal (2017)} \cite{lin2017focal}: Binary Focal Loss with standard focusing exponent $\gamma = 2.0$.
+    \item \textbf{GCE (2018)} \cite{zhang2018gce}: Generalized Cross-Entropy with $q = 0.7$.
+    \item \textbf{ASL (2021)} \cite{ridnik2021asl}: Asymmetric Loss with canonical parameters $\gamma_+ = 0.0, \gamma_- = 4.0, m = 0.05$.
+    \item \textbf{AGCE (TPAMI 2023)} \cite{zhou2023agce}: Asymmetric GCE with $a = 1.0, q = 1.5$.
+    \item \textbf{JAL (ICCV 2025)} \cite{wang2025jal}: Binary ($K=2$) Joint Asymmetric Loss $\alpha \mathcal{L}_{\mathrm{NCE}} + \beta \mathcal{L}_{\mathrm{AMSE}}$ with $\alpha = 1.0, \beta = 1.0, a = 2.0$.
+    \item \textbf{AGL (Ours)}: Domain-safe $C^1$ formulation \eqref{eq:agl_c1} with default $\epsilon = 0.01$ ($\delta = 10^{-3}$) across all main tasks without per-dataset tuning; we additionally evaluate $\epsilon = 0.05$ (\texttt{AGL-0.05}) in the imbalance and noise suites to probe stronger asymmetry.
+\end{itemize}
+In targeted ablations, we further include symmetric $\Lbceeps$ (calibration sweep), SCE ($\alpha=0.5, \beta=0.5, A=-4.0$) \cite{wang2019sce}, and Label Smoothing ($\alpha_{\mathrm{ls}}=0.1$) \cite{szegedy2016inception,muller2019labelsmoothing} (calibration and label-noise sweeps). Exact binary ($K=2$) mathematical formulas and clamping constants for every baseline are provided in Supplementary Appendix~A.
+
+\subsection{Architectures, Training Protocol, and Matched-Seed Reproducibility}
+\label{sec:protocol-train}
+
+We cover five architecture families (six primary models plus native $32\times 32$ CIFAR ResNet-18): (i) a 3-hidden-layer \texttt{TabularMLP} (256--128--64 with BatchNorm, ReLU, and 0.2 dropout), (ii) ImageNet-pretrained \texttt{ResNet-18} \cite{he2016resnet} and \texttt{EfficientNet-B0} \cite{tan2019efficientnet} for large-scale vision plus native $32\times 32$ \texttt{CIFAR ResNet-18} for ablations, and (iii) pretrained \texttt{BERT-base-uncased} \cite{devlin2019bert}, \texttt{DistilBERT-base-uncased} \cite{sanh2019distilbert}, and a 2-layer Bidirectional LSTM \cite{hochreiter1997lstm} (embedding dim 128, hidden dim 128) for text.
+
+All primary experiments use \textbf{AdamW} \cite{loshchilov2019adamw} (weight decay $10^{-4}$ for tabular, vision, and ablations; $0.01$ for text) with per-step linear warmup ($10\%$ of steps for Transformers, $5\%$ otherwise) followed by cosine learning-rate decay to $1\%$ of peak LR, and global gradient-norm clipping at $1.0$. Backbone forward passes run in \texttt{bfloat16} mixed precision on an NVIDIA GeForce RTX 5090 (32\,GB VRAM, CUDA 13.2; BiLSTM and all loss evaluations forced strictly in \texttt{float32}; minor $\le 0.004$ \texttt{bfloat16} non-determinism can occur between mathematically identical $w_+=1$ WBCE and BCE runs on Transformers, whereas \texttt{float32} runs remain bit-identical). Crucially, we enforce \textbf{Common Random Numbers (CRN)} across \textbf{3 matched seeds (\texttt{42, 123, 456})}: immediately before initializing each loss run, all Python, NumPy, PyTorch, CUDA, and DataLoader worker RNGs are reset to the identical seed so all 8 losses start from bit-identical initial weights and consume minibatches in the exact same order. Checkpoints are selected solely on the validation set using F1 (balanced tasks) or PR-AUC (imbalanced tasks, Table~\ref{tab:datasets}), guarding explicitly against non-finite validation outputs, and evaluated once on the untouched held-out test set. Complete PyTorch code, exact dataset split scripts, raw per-seed JSON logs, and statistical analysis scripts are publicly available at \url{https://github.com/mahmudulhasanrabbidu/AGL}.
+
+\subsection{Evaluation Metrics and Two-Level Statistical Validation}
+\label{sec:protocol-stats}
+
+To evaluate discrimination, threshold sensitivity, and calibration comprehensively, we report:
+\begin{itemize}
+    \item \emph{Fixed-threshold metrics ($\tau = 0.5$):} Recall and F1 (tabulated in main and supplementary tables; Accuracy, Precision, Specificity, and G-Mean are additionally archived in the per-seed JSON logs).
+    \item \emph{Validation-tuned \texttt{Opt-F1}:} To test whether gains arise merely from shifting the $0.5$ decision threshold versus genuinely better scoring/ranking, we compute the exact F1-maximizing threshold $\tau^*$ on the validation Precision--Recall curve for every loss and report test \texttt{Opt-F1} at $\tau^*$.
+    \item \emph{Threshold-free ranking:} ROC-AUC and PR-AUC (Average Precision), with PR-AUC prioritized on imbalanced datasets \cite{davis2006prauc}.
+    \item \emph{Calibration:} 15-bin Expected Calibration Error (ECE) \cite{naeini2015ece} and Brier score \cite{brier1950verification}, alongside zero-parameter closed-form \texttt{AGL-Cal} ($\etacal = \clip(\yhat - \epsilon, 0, 1)$) for AGL and the exact theoretical inverse for $\Lbceeps$.
+\end{itemize}
+
+Following Dem\v{s}ar \cite{demsar2006statistical}, we aggregate 3-seed means per task and perform omnibus Friedman rank tests plus paired two-sided exact Wilcoxon signed-rank tests, rank-biserial effect sizes ($r_{\mathrm{rb}}$), paired $t$-tests, exact Jeffreys--Zellner--Siow (JZS) Bayes Factors ($\mathrm{BF}_{10}$, Cauchy scale $r = 0.707$) \cite{rouder2009bayesian}, and non-parametric Bayesian Signed-Rank tests with Region of Practical Equivalence ($\mathrm{ROPE}=\pm 0.005$) \cite{benavoli2017bayesian} comparing AGL against every baseline (full paired-$t$, $r_{\mathrm{rb}}$, $N=9$ ranks, and Bayesian Signed-Rank tables appear in Supplementary Table~S14). To eliminate concerns about intra-dataset correlation when multiple architectures share a dataset, we report tests at \emph{both} the full task level ($N = 18$) and the strictly independent dataset-averaged level ($N = 9$), verifying per-metric multiplicity robustness across $m = 7$ pairwise comparisons via Holm--Bonferroni adjustment.
+
+% =============================================================================
+\section{Experimental Results}
+\label{sec:results}
+% =============================================================================
+
+All 1,470 primary runs across the five benchmark suites plus 1,217 extended 5-seed stress-test runs (2,687 total runs; Supplementary Appendix~G) completed with \textbf{zero \texttt{NaN} predictions} and \textbf{zero skipped non-finite batches}, empirically validating Theorem~\ref{thm:regularity}. Full mean $\pm$ std tables and wall-clock runtimes (AGL $391.9$\,s/run vs.\ BCE $403.3$\,s/run) appear in the Supplementary Material.
+
+\subsection{Multi-Domain Discrimination and Calibration (18 Tasks)}
+\label{sec:results-main}
+
+Tables~\ref{tab:main_discrim} and \ref{tab:main_calib} report 3-seed mean validation-tuned \texttt{Opt-F1}/\texttt{PR-AUC} and 15-bin test \texttt{ECE} across all 9 datasets (18 model--dataset tasks) and 8 primary losses.
+
+\input{tables/table_main_discrim.tex}
+\input{tables/table_main_calib.tex}
+
+Three clear patterns emerge across domains:
+\begin{enumerate}
+    \item \emph{Top aggregate discrimination and clean-task parity:} Across all 18 tasks, AGL achieves the \textbf{best mean \texttt{Opt-F1} rank ($3.44$)}, ahead of BCE ($3.64$), Focal ($3.67$), WBCE ($3.97$), GCE ($4.56$), JAL ($4.64$), ASL ($4.78$), and AGCE ($7.31$), and maintains competitive \texttt{PR-AUC} rank ($3.39$, virtually tied with BCE $2.69$ and Focal $2.72$ within $\le 0.0007$ mean difference). On clean balanced benchmarks (Cats vs.\ Dogs, IMDB, SST-2 BERT/DistilBERT), AGL matches BCE to within $\pm 0.003$ on \texttt{Opt-F1} and \texttt{PR-AUC}, confirming that non-trivial $\epsilon = 0.01$ introduces no accuracy penalty.
+    \item \emph{Reliability on imbalanced real-world toxicity where 2023--2025 baselines collapse:} On 8.0\%-positive CivilComments, both AGCE (2023) and JAL (2025) suffer \textbf{complete majority-class collapse across all three architectures and all three seeds} (\texttt{F1}$=0.000$, \texttt{PR-AUC}$\approx 0.080$, predicting all zeros). AGCE similarly collapses on SST-2 BiLSTM (\texttt{PR-AUC}$=0.535$, \texttt{ECE}$=0.491$) and suffers partial seed collapse on IMDB BiLSTM (\texttt{F1}$=0.533 \pm 0.462$, Supplementary Table~S3). By contrast, AGL never collapses on any task or seed and achieves the \textbf{best \texttt{Opt-F1} ($0.597$) and \texttt{PR-AUC} ($0.641$)} on CivilComments BiLSTM plus the lowest \texttt{ECE} on both CivilComments BiLSTM ($0.018$) and DistilBERT ($0.020$). To test whether these collapses stem purely from canonical defaults, a dedicated hyperparameter grid (5 AGCE $(a,q)$ and 4 JAL $(\alpha,\beta,a)$ configs across 3 seeds, Supplementary Table~S18) confirms that AGCE still collapses across all 5 configurations on both CivilComments BiLSTM and DistilBERT (30/30 runs, \texttt{F1}$=0.000$) and fails clean convergence on 4/5 CIFAR-10 $40\%$ $1\to 0$ configs (3/5 at 0/3 seeds plus partial collapse at $a\!=\!0.5, q\!=\!0.5$ where 1/3 seed converged at \texttt{F1}$=0.278$, i.e., 11/15 runs collapsed; only $a\!=\!0.1, q\!=\!0.5$ converged cleanly at 3/3 with \texttt{F1}$=0.736$), while JAL collapses on 3/4 tested CivilComments configs ($a\!=\!2.0$) and recovers at $a\!=\!1.0$, still trailing untuned default AGL on both BiLSTM (\texttt{Opt-F1} $0.557$ vs.\ $0.597$, \texttt{PR-AUC} $0.579$ vs.\ $0.641$, \texttt{ECE} $0.049$ vs.\ $0.018$) and DistilBERT ($0.639$ vs.\ $0.659$, $0.696$ vs.\ $0.730$, $0.044$ vs.\ $0.020$). Mechanistically, while AGL's $y=1$ tangent gradient also decays as $\mathcal{O}(\yhat/\delta)$ for $\yhat < \delta$, its $1/\delta = 1000$ prefactor and peak $10.9$ at $p_0=0.011$ (Proposition~\ref{prop:logit_grad}) sustain minority-positive learning where $p_t$-symmetric bounded losses vanish as $\mathcal{O}(\yhat)$.
+    \item \emph{Sharp calibration advantage over asymmetric and robust baselines:} In Table~\ref{tab:main_calib}, AGL achieves mean \texttt{ECE} rank $2.33$ (virtually tied with strictly proper BCE at $2.31$; \texttt{AGL-Cal} $2.44$ task-level and $2.00$ dataset-level), substantially outperforming WBCE ($3.58$), Focal ($4.67$), GCE ($5.11$), JAL ($5.11$), AGCE ($6.17$), and ASL ($6.72$). On imbalanced tasks where cost-sensitive and focal modifications heavily distort confidence, AGL preserves near-ideal calibration---e.g., on CelebA EfficientNet-B0, \texttt{ECE}$=0.002$ (unrounded $0.0018$; \texttt{AGL-Cal} $0.0016$) vs.\ $0.031$ (Focal) and $0.101$ (ASL); on CDC Diabetes, $0.0098$ (\texttt{AGL-Cal} $0.0052$) vs.\ $0.147$ (Focal) and $0.317$ (ASL); and on 0.17\%-positive Credit Card Fraud, $0.0004$ vs.\ $0.0057$ (Focal) and $0.0301$ (ASL). On PCam ResNet-18 (327k), AGL cuts \texttt{ECE} by $24.8\%$ relative to BCE ($0.095\pm 0.019$ vs.\ $0.127\pm 0.046$) while lifting raw \texttt{F1} ($0.822$ vs.\ $0.804$), whereas on PCam EfficientNet-B0 it trails BCE slightly ($0.141\pm 0.008$ vs.\ $0.138\pm 0.006$, \texttt{AGL-Cal} $0.146$; \texttt{F1} $0.792$ vs.\ $0.800$), indicating backbone-dependent calibration sensitivity.
+\end{enumerate}
+
+\input{tables/table_cal_sweep.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_cal_eps_sweep.pdf}
+\caption{Empirical verification of Theorem~\ref{thm:bayes} (3 matched seeds, AdamW). \textbf{(a)} Test Recall vs.\ $\epsilon$: AGL (solid) lifts recall monotonically across the non-trivial asymmetry regime $\epsilon \in [0.01, 0.10]$ on both CDC Diabetes ($0.175 \to 0.312$; flat within seed variance for $\epsilon \le 10^{-3}$) and Adult ($0.635 \to 0.706$), whereas symmetric $\Lbceeps$ (dashed) leaves the $\eta=0.5$ boundary unshifted. \textbf{(b)} Log-log 15-bin \texttt{ECE} on CDC Diabetes: raw AGL \texttt{ECE} tracks the theoretical bound $y=\epsilon$ closely, while zero-parameter closed-form \texttt{AGL-Cal} ($\clip(\yhat-\epsilon,0,1)$) collapses \texttt{ECE} back onto the BCE floor ($0.0058$ vs.\ $0.0061$ at $\epsilon=0.10$, a $14.1\times$ reduction). \textbf{(c)} Reliability diagram (CDC Diabetes, $\epsilon=0.05$, seed 42): raw AGL exhibits the predicted uniform $+\epsilon$ horizontal shift, and \texttt{AGL-Cal} snaps onto the ideal diagonal, contrasting with Focal and ASL's nonlinear distortions.}
+\label{fig:cal_sweep}
+\end{figure*}
+
+\subsection{Calibration \texorpdfstring{$\epsilon$}{Epsilon}-Sweep and Closed-Form Recovery}
+\label{sec:results-cal}
+
+Table~\ref{tab:cal_sweep} and Fig.~\ref{fig:cal_sweep} directly test Theorem~\ref{thm:bayes} across seven margins $\epsilon \in [10^{-7}, 0.10]$.
+
+The empirical evidence matches our theory with striking precision:
+\begin{itemize}
+    \item \emph{AGL shifts recall; symmetric $\Lbceeps$ does not:} On CDC Diabetes (13.9\% positive), increasing $\epsilon$ across the non-trivial regime $\epsilon \in [0.01, 0.10]$ raises AGL recall monotonically from $0.175$ to $0.312$ (\textbf{$+85.5\%$ relative to BCE's $0.168$}) and lifts \texttt{F1} from $0.259$ (BCE) to \textbf{$0.381$ ($+0.123$)}, while $\epsilon \le 10^{-3}$ fluctuates within seed variance. On Adult, recall rises monotonically across $[0.01, 0.10]$ from $0.635$ to $0.706$ ($+9.2\%$ vs.\ BCE; all percentages and ratios computed from unrounded 3-seed means; complete 7-point mean $\pm$ std in Supplementary Table~S10). Under identical $\epsilon = 0.10$, symmetric $\Lbceeps$ remains nearly flat ($0.184$ CDC, $0.631$ Adult), confirming Theorem~\ref{thm:bayes}'s distinction in Fig.~\ref{fig:agl_theory}(c).
+    \item \emph{Zero-parameter de-biasing vs.\ Temperature Scaling and BCE shifting:} Raw AGL \texttt{ECE} tracks $y=\epsilon$ tightly on CDC Diabetes ($0.0098, 0.0290, 0.0467, 0.0812$ at $\epsilon = 0.01, 0.03, 0.05, 0.10$), and zero-parameter \texttt{AGL-Cal} \eqref{eq:agl_cal} cuts it \textbf{$6.6\times$ at $\epsilon=0.05$ ($0.0467 \to 0.0071$) and $14.1\times$ at $\epsilon=0.10$ ($0.0812 \to 0.0058$, below BCE $0.0061$)} while restoring Brier ($0.1051 \to 0.0970$). Subtracting $\epsilon$ reverts $\tau=0.5$ recall ($0.628$ Adult $\epsilon=0.05$; $0.165$ CDC $\epsilon=0.10$), giving both recall screening and calibrated risk without refitting. In a separate 3-seed logit-saving follow-up against 1-parameter validation Temperature Scaling (\texttt{TS}, Table~S15, Fig.~S3), \texttt{AGL-Cal} beats shifted-model \texttt{TS} at $\epsilon\ge 0.05$---CDC $\epsilon=0.05/0.10$: $0.0058/0.0056$ vs.\ $0.0140/0.0267$ ($2.4\times/4.8\times$); Adult: $0.0183/0.0219$ vs.\ $0.0378/0.0664$ ($2.1\times/3.0\times$); $1.02\times$--$2.26\times$ at $\epsilon\in\{0.01,0.03\}$---since $z/T$ cannot invert an additive probability shift (likewise leaving WBCE/Logit Adj.\ at $0.242$ on CDC vs.\ CF $0.0047$--$0.0068$), matching unshifted \texttt{BCE+TS} ($0.0054$ CDC, $0.0222$ Adult). On clean tabular data, BCE shifting ($\tau=0.5-\epsilon$) matches raw AGL recall/\texttt{F1} (CDC: $0.313/0.381$ vs.\ $0.307/0.378$; Adult: $0.671/0.682$ vs.\ $0.669/0.684$), Focal+\texttt{TS} reaches $0.0047/0.0254$, and Label Smoothing's inverse reaches $0.0056/0.0163$ without recall shift. On overconfident CIFAR-10 ResNet-18 (raw BCE $0.0821$), \texttt{TS} (\texttt{BCE+TS} $0.0167$, \texttt{AGL-0.05+TS} $0.0344$) and Focal/$\Lbceeps$-Cal ($0.0308/0.0334$) beat \texttt{AGL-Cal} ($0.0682$; Tables~S6, S15), confirming \texttt{AGL-Cal} removes the $+\epsilon$ bias rather than CNN overconfidence.
+\end{itemize}
+
+\subsection{Controlled Class Imbalance (\texorpdfstring{$1{:}1 \to 1{:}100$}{1:1 to 1:100})}
+\label{sec:results-imb}
+
+Fig.~\ref{fig:imbalance} evaluates ranking (\texttt{PR-AUC}) under $1{:}1 \to 1{:}100$ training subsampling with clean test splits. On Adult (3-seed primary sweep), AGL ($\epsilon=0.01$) leads at $1{:}10$ ($0.764$) and $1{:}25$ ($0.749$) and tracks BCE/ASL through $1{:}100$ ($0.713$ vs.\ $0.720$), whereas AGCE ($0.503$) and JAL ($0.662$) degrade sharply. A 5-seed sweep with Logit Adjustment \cite{menon2021logitadj} (Table~S16) sharpens this boundary: on Adult, AGL leads \texttt{Opt-F1} at $1{:}1$ ($0.686$) and $1{:}10$ ($0.685$) and tracks ASL/Logit Adj.\ within $0.002$--$0.004$ on $1{:}10$--$1{:}25$ \texttt{PR-AUC}, while Logit Adj.\ leads $1{:}100$ \texttt{PR-AUC} ($0.726$ vs.\ $0.710$) and BCE leads $1{:}100$ \texttt{Opt-F1} ($0.651$ vs.\ $0.642$). On CIFAR-10 (5 seeds), AGL matches BCE/Logit Adj.\ through $1{:}10$ ($0.886$ vs.\ $0.890$), but from \textbf{$1{:}25$ to $1{:}100$}, Logit Adj.\ ($0.832/0.739/0.637$), ASL ($0.813/0.751/0.640$), and BCE ($0.777/0.707/0.630$) outrank additive AGL ($0.772/0.645/0.608$) and \texttt{AGL-0.05} ($0.715/0.626/0.577$)---with Focal ahead at $1{:}25$--$1{:}50$ ($0.812/0.734$) and tied at $1{:}100$ ($0.605$)---while AGCE/JAL collapse ($0.564$--$0.582$). This matches Proposition~\ref{prop:logit_grad}(1c): when rare visual positives fall into $\yhat < \delta$, AGL's tangent gradient attenuates below BCE ($5\times$ earlier at $\epsilon=0.05$), whereas BCE and Logit Adj.\ preserve unit tail gradients.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_imbalance_sweep.pdf}
+\caption{Controlled class-imbalance sweep (3 matched seeds, AdamW; clean test \texttt{PR-AUC} $\uparrow$). \textbf{(a)} On Adult MLP, AGL leads at $1{:}10$ and $1{:}25$ and tracks BCE/ASL through $1{:}100$. \textbf{(b)} On CIFAR-10 ResNet-18, AGL leads at $1{:}10$ ($0.888$) and clearly resists the collapse seen in JAL/AGCE, while multiplicative ASL and Focal dominate extreme $1{:}50$--$1{:}100$ visual scarcity.}
+\label{fig:imbalance}
+\end{figure*}
+
+\subsection{Controlled Label-Noise Robustness (\texorpdfstring{$0\%$--$40\%$}{0-40\%})}
+\label{sec:results-noise}
+
+Fig.~\ref{fig:noise} tests clean test \texttt{F1} on binary CIFAR-10 ResNet-18 under asymmetric $1\to 0$ false-negative noise, symmetric noise, and asymmetric $0\to 1$ false-positive noise (Adult curves and full mean $\pm$ std table in Supplementary Material).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_noise_sweep.pdf}
+\caption{Controlled label-noise sweep across all 11 losses on binary CIFAR-10 ResNet-18 (3 matched seeds, AdamW; clean test \texttt{F1} $\uparrow$). \textbf{(a)} Asymmetric $1\to 0$ (FN) noise: AGL ($\epsilon=0.01/0.05$) retains $0.792/0.797$ at $40\%$ noise, beating BCE ($0.785$), Label Smoothing ($0.770$), SCE ($0.758$), Focal ($0.755$), GCE ($0.725$), JAL ($0.616$), and AGCE ($0.000$). \textbf{(b)} Symmetric noise: AGL-0.01 ($0.684$) and AGL-0.05 ($0.684$) rank highest among all 11 losses at $40\%$ noise. \textbf{(c)} Asymmetric $0\to 1$ (FP) boundary: as predicted by Proposition~\ref{prop:logit_grad}, larger $\epsilon=0.05$ loses robustness ($0.778$ vs.\ BCE $0.812$), though it avoids ASL's collapse ($0.667$).}
+\label{fig:noise}
+\end{figure*}
+
+Every qualitative prediction of Proposition~\ref{prop:logit_grad} is borne out empirically:
+\begin{itemize}
+    \item \emph{Asymmetric $1\to 0$ noise and de-confounded 5-seed protocol:} In Fig.~\ref{fig:noise} (clean-val, 3 seeds), \texttt{AGL-0.05}/\texttt{0.01} ($0.797/0.792$) beat BCE ($0.785$), LS ($0.770$), SCE ($0.758$), Focal ($0.755$), GCE ($0.725$), JAL ($0.616$), and AGCE ($0.000$) at $40\%$ CIFAR-10 $1\to 0$ noise (under 5-seed clean-val oracle replication, \texttt{AGL-0.05} narrows to $0.795$ vs.\ BCE $0.794$ \texttt{F1}, but widens on \texttt{PR-AUC} $0.891$ vs.\ $0.877$). A de-confounded 5-seed suite evaluating \textbf{final-epoch (zero early stopping)} and \textbf{noisy-val} checkpoints with noisy-prior WBCE (Table~S17, Fig.~S2) shows that without early stopping, \texttt{BCE@0.45} matches \texttt{AGL-0.05} in fixed-threshold \texttt{F1} ($0.754$ vs.\ $0.755$ CIFAR-10; $0.512$ vs.\ $0.513$ Adult), yet thresholding cannot improve BCE's ranking: \texttt{AGL-0.05} lifts threshold-free \texttt{PR-AUC} over BCE on CIFAR-10 ($0.894$ vs.\ $0.889$ final; $0.900$ vs.\ $0.886$ noisy-val, \textbf{5/5 seeds} vs.\ BCE, \#1 mean of 11) and Adult ($0.743$ vs.\ $0.723$ final, \textbf{\#1 of 11 on all 5/5 seeds}). Noisy-prior WBCE ($w_+\!=\!2.33/5.96$) ranks \#1 in one-sided raw \texttt{F1} ($0.813/0.672$) by canceling prior shift, but miscalibrates probabilities and offers zero symmetric-noise protection.
+    \item \emph{Symmetric noise and honest boundary:} Under clean-val selection, \texttt{AGL-0.05} leads CIFAR-10 $40\%$ symmetric \texttt{F1}/\texttt{PR-AUC} (5-seed: $0.685/0.676$ vs.\ BCE $0.674/0.649$; 3-seed: $0.684/0.696$ vs.\ $0.674/0.672$). On 5-seed final-epoch curves (Table~S17), \texttt{AGL-0.05} beats BCE on \textbf{5/5 seeds} on CIFAR-10 $20\%$ symmetric \texttt{PR-AUC} ($0.871$ vs.\ $0.850$; GCE/JAL lead at $0.901/0.897$) and $40\%$ raw \texttt{F1} ($0.662$ vs.\ $0.641$, peak-to-final drop $0.026$ vs.\ $0.043$); however, at $40\%$ symmetric final epoch, \texttt{BCE@0.45} matches raw \texttt{F1} ($0.666$) and GCE/BCE edge ahead in final \texttt{PR-AUC} ($0.670/0.669$ vs.\ $0.659$), while AGCE leads Adult $40\%$ symmetric ($0.600$) despite collapsing on CIFAR-10.
+    \item \emph{Asymmetric $0\to 1$ FP boundary:} At $40\%$ $0\to 1$ noise, AGL's amplified $y=1$ branch degrades as $\epsilon$ grows (5-seed final \texttt{F1}: CIFAR-10 $0.765$ vs.\ BCE $0.781$; Adult $0.536$ vs.\ $0.589$), confirming large $\epsilon$ should be avoided under dominant FP noise.
+\end{itemize}
+
+\subsection{Optimizer Invariance}
+\label{sec:results-opt}
+
+Fig.~\ref{fig:optimizer} confirms that AGL's stability is not an artifact of AdamW. Across AdamW (LR $10^{-3}$), SGD+Momentum (LR $10^{-2}$, momentum $0.9$), and RMSProp (LR $10^{-3}$) on both Adult and CIFAR-10, AGL stays consistently within $\pm 0.005$ of BCE (Adult: $0.676/0.678/0.677$ vs.\ BCE $0.681/0.681/0.677$; CIFAR-10: $0.875/0.795/0.876$ vs.\ BCE $0.876/0.792/0.871$), whereas ASL drops sharply on Adult ($0.633$--$0.639$) and AGCE exhibits severe seed variance under SGD+Momentum on CIFAR-10 ($0.474 \pm 0.413$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_optimizer_invariance.pdf}
+\caption{Optimizer-invariance check across AdamW, SGD+Momentum, and RMSProp (3 matched seeds; test \texttt{F1} $\uparrow$). AGL exhibits stable, BCE-matched performance across all three optimizers, while AGCE suffers severe instability under SGD+M on CIFAR-10 (seed values: $0.756, 0.667, 0.000$).}
+\label{fig:optimizer}
+\end{figure*}
+
+% =============================================================================
+\section{Statistical Analysis and Applicability Boundaries}
+\label{sec:discussion}
+% =============================================================================
+
+\subsection{Two-Level Frequentist and Bayesian Validation}
+\label{sec:discussion-stats}
+
+Table~\ref{tab:demsar_summary} summarizes the Dem\v{s}ar \cite{demsar2006statistical} Friedman omnibus tests, exact two-sided Wilcoxon signed-rank tests, win/tie/loss counts, and exact JZS Bayes Factors ($\mathrm{BF}_{10}$, $r=0.707$) \cite{rouder2009bayesian} at both the full task level ($N=18$) and the strictly independent dataset-averaged level ($N=9$).
+
+\input{tables/table_demsar_summary.tex}
+
+The statistical evidence tells a clear, balanced, and honest story:
+\begin{itemize}
+    \item \emph{Omnibus significance:} Friedman tests reject equal performance across the 8 losses on \texttt{Opt-F1} ($\chi^2\!=\!32.57$, $p\!=\!3.2\!\times\!10^{-5}$ task-level; $\chi^2\!=\!18.94$, $p\!=\!0.0084$ dataset-level), \texttt{PR-AUC} ($p\!=\!5.2\!\times\!10^{-16}$; $p\!=\!1.6\!\times\!10^{-7}$), and \texttt{ECE} ($p\!=\!6.6\!\times\!10^{-10}$; $p\!=\!5.7\!\times\!10^{-5}$).
+    \item \emph{Dataset-level ranking leadership:} Collapsing architectures to $N=9$ strictly independent datasets, AGL ranks \textbf{\#1 on \texttt{Opt-F1} ($2.78$ vs.\ BCE $3.67$)} and \textbf{\#1 on \texttt{AGL-Cal} \texttt{ECE} ($2.00$ vs.\ BCE $2.11$)} (task-level \texttt{AGL-Cal} $2.44$ vs.\ BCE $2.31$ and raw AGL $2.33$; full $N=9$ ranks in Supplementary Table~S14), confirming gains are not driven by correlated backbones.
+    \item \emph{Decisive superiority over modern robust/asymmetric baselines:} At the task level, AGL significantly outperforms AGCE on \texttt{Opt-F1} ($16/0/2$, $p\!=\!0.0003$, $r_{\mathrm{rb}}\!=\!+0.89$), \texttt{PR-AUC} ($18/0/0$, $p\!<\!10^{-4}$, $\mathrm{BF}_{10}\!=\!6.05$), and \texttt{ECE} ($18/0/0$, $p\!<\!10^{-4}$, $\mathrm{BF}_{10}\!=\!6.68$); outperforms JAL on \texttt{PR-AUC} ($16/0/2$, $p\!=\!0.0001$, $r_{\mathrm{rb}}\!=\!+0.94$) and \texttt{ECE} ($17/0/1$, $p\!=\!0.0001$, $\mathrm{BF}_{10}\!=\!75.54$); outperforms GCE on \texttt{PR-AUC} ($17/0/1$, $p\!=\!0.0001$, $\mathrm{BF}_{10}\!=\!6.64$) and \texttt{ECE} ($18/0/0$, $p\!<\!10^{-4}$, $\mathrm{BF}_{10}\!=\!98.76$); and outperforms ASL on \texttt{ECE} ($15/0/3$, $p\!=\!0.0008$, $\mathrm{BF}_{10}\!=\!58.93$). Every 18/0/0 and 9/0/0 win survives per-metric Holm--Bonferroni correction ($m=7$): all task-level wins hold at $p_{\mathrm{Holm}} \le 0.0034$, and all dataset-level 9/0/0 wins yield $p_{\mathrm{Holm}} = 0.0273$ (while $N=9$ ASL \texttt{ECE} [$p_{\mathrm{raw}}=0.0195, p_{\mathrm{Holm}}=0.0781$] and JAL \texttt{PR-AUC} [$p_{\mathrm{raw}}=0.0117, p_{\mathrm{Holm}}=0.0586$] reach unadjusted significance only). Notably, where Panel~B parametric JZS $\mathrm{BF}_{10} < 1$ despite uniform non-parametric wins (AGCE \texttt{Opt-F1} $9/0/0$, $\mathrm{BF}_{10}=0.68$; JAL \texttt{PR-AUC} $8/0/1$, $\mathrm{BF}_{10}=0.58$), the Gaussian paired-$t$ variance is inflated by CivilComments collapse outliers; non-parametric rank-biserial correlations ($r_{\mathrm{rb}} = +1.00$ and $+0.91$) and Bayesian Signed-Rank posterior probabilities ($P(\text{AGL}>\text{AGCE}) = 0.92$ \texttt{Opt-F1}, $1.00$ \texttt{PR-AUC}; $P(\text{AGL}>\text{JAL}) = 0.85$ \texttt{PR-AUC}, Supplementary Table~S14) confirm decisive directional superiority.
+    \item \emph{Honest Bayesian parity with BCE on clean main tasks:} Against BCE across the 18 main tasks, parametric JZS Bayes factors ($\mathrm{BF}_{10} = 0.26$ \texttt{Opt-F1}, $0.38$ \texttt{PR-AUC}, $0.28$ \texttt{ECE} at $N=18$; $0.33$--$0.59$ near the $N=9$ JZS floor $0.32$) yield moderate/modest null support, complemented by Bayesian Signed-Rank posterior mass within $\mathrm{ROPE}=\pm 0.005$ ($P(\mathrm{ROPE}) = 1.00$ at $N=18$, $0.95$--$1.00$ at $N=9$); AGL's value lies in pairing BCE-level clean stability with tunable recall lift, closed-form calibratability, and $1\to 0$/symmetric noise damping.
+\end{itemize}
+
+\subsection{Applicability Boundaries and Practical Guidelines}
+\label{sec:discussion-bounds}
+
+Table~\ref{tab:guidelines} summarizes evidence-based selection rules and boundaries for practitioners.
+
+\textbf{Limitations and Scope.} Three boundaries warrant note: (i) on overconfident deep vision models (CIFAR-10 ResNet-18), linear \texttt{AGL-Cal} corrects only the $+\epsilon$ bias, so validation Temperature Scaling remains necessary for architectural overconfidence; (ii) under extreme $1{:}25$--$1{:}100$ visual imbalance, multiplicative odds-space Logit Adjustment and ASL outperform additive AGL due to $\yhat < \delta$ tail attenuation (Proposition~\ref{prop:logit_grad}(1c)); and (iii) this study targets binary classification, leaving multi-label/multi-class extensions and hybrid prior-adjusted AGL formulations to future work.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Evidence-Based Selection Guidelines and Applicability Boundaries for Binary Classification Losses.}
+\label{tab:guidelines}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{p{2.35cm}p{2.45cm}p{3.0cm}}
+\toprule
+\textbf{Deployment Regime} & \textbf{Recommended Choice} & \textbf{Empirical Basis} \\
+\midrule
+Clean, balanced data; raw calibration critical & BCE or AGL ($\epsilon\!=\!0.01$) (+ \texttt{TS} on CNNs) & Main-suite parity ($\mathrm{BF}_{10}\!<\!0.4$, ROPE $1.00$); \texttt{TS} fixes CNN overconfidence. \\
+Moderate imbalance ($1{:}5$--$1{:}15$), recall + calibration & \textbf{AGL} ($\epsilon\!=\!0.01$--$0.10$) + \texttt{AGL-Cal} & Top Adult $1{:}10$ \texttt{Opt-F1}; \texttt{AGL-Cal} beats shifted-model \texttt{TS} $2.1$--$4.8\times$ ($\epsilon\!\ge\!0.05$). \\
+Suspected $1\!\to\!0$ (FN) or moderate symmetric noise & \textbf{AGL} ($\epsilon\!=\!0.03$--$0.05$) & \#1 final-epoch Adult $40\%$ $1\!\to\!0$ \& CIFAR-10 noisy-val \texttt{PR-AUC} (5 seeds); zero collapse. \\
+Extreme visual imbalance ($1{:}25$--$1{:}100$) & Logit Adj.\ or ASL (+ post-hoc cal.) & Odds-space shifting leads 5-seed CIFAR-10 $1{:}25$--$1{:}100$ (Table~S16). \\
+Severe $0\!\to\!1$ (FP) label noise & BCE or Label Smooth.\ (not large $\epsilon$) & Amplified $y\!=\!1$ branch hurts \texttt{AGL-0.05} (Prop.~\ref{prop:logit_grad}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =============================================================================
+
+We presented a domain-safe $C^1$ reformulation and multi-domain validation of the Asymmetric Generalized Logarithmic (AGL) loss for binary classification. Extending $-\log((1-y-\yhat+\epsilon)(-1)^y)$ via a linear tangent below $p_0=\epsilon+\delta$ yields a globally $\yhat$-convex, $L_{\yhat}$-Lipschitz objective combining bounded redescending negative logit gradients ($\mathcal{O}(e^{-z}/\epsilon)\to 0$) for $1\to 0$ outlier damping with a uniform Bayes shift $\yhat^*(\eta)=\min(\eta+\epsilon,1)$ on $[\delta,1]$ admitting zero-parameter closed-form calibration recovery $\etacal=\clip(\yhat-\epsilon,0,1)$.
+
+Across 2,687 matched-seed runs (1,470 primary plus 1,217 extended 5-seed/calibration/tuning runs; zero NaNs), AGL ranked first on \texttt{Opt-F1} ($3.44$ task-level, $2.78$ dataset-level) and dataset-level \texttt{AGL-Cal} \texttt{ECE} ($2.00$), avoided CivilComments collapses persisting across all 5 tested AGCE and 3/4 JAL ($a\!=\!2.0$) configs (with JAL recovering at $a\!=\!1.0$ yet trailing AGL), outperformed GCE, ASL, AGCE, and JAL in calibration ($\mathrm{BF}_{10}\in[6.7,98.8]$), achieved $+85.5\%$ recall lift with \texttt{AGL-Cal} outperforming shifted-model Temperature Scaling $2.1\times$--$4.8\times$ ($\epsilon\ge 0.05$; matching \texttt{BCE+TS}), and delivered 5-seed final-epoch \texttt{PR-AUC} gains under $1\to 0$ and $20\%$ symmetric noise---while matching BCE on main tasks ($\mathrm{BF}_{10}\in[0.26,0.38]$, ROPE $=1.00$) and delineating $1{:}25$--$1{:}100$ visual imbalance (where Logit Adj./ASL lead), CNN overconfidence, and $0\to 1$ noise boundaries. Future work will couple AGL with logit adjustment and extend $C^1$ asymmetric log losses to multi-class classification.
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

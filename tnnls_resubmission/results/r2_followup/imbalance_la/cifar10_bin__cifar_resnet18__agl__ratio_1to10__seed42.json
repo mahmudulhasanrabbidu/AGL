@@ -1,0 +1,75 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__agl__ratio_1to10__seed42",
+  "suite": "imbalance_la",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "agl",
+  "setting": "ratio_1to10",
+  "ratio": 10,
+  "seed": 42,
+  "agl_eps": 0.01,
+  "sub_train_pos_rate": 0.09090909090909091,
+  "pos_weight": 10.0,
+  "best_epoch": 27,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 27.76,
+  "test_metrics": {
+    "accuracy": 0.7395,
+    "precision": 0.9443413729128015,
+    "recall": 0.509,
+    "specificity": 0.97,
+    "f1": 0.6614684860298895,
+    "g_mean": 0.7026592346223025,
+    "roc_auc": 0.866176,
+    "pr_auc": 0.8873640047715302,
+    "brier": 0.21551373023657067,
+    "ece": 0.2163358332178952,
+    "had_nan": false,
+    "opt_threshold": 0.021615332762647654,
+    "opt_accuracy": 0.778,
+    "opt_precision": 0.755045871559633,
+    "opt_recall": 0.823,
+    "opt_f1": 0.7875598086124402,
+    "opt_g_mean": 0.7766974958115933,
+    "cf_available": true,
+    "cf_recall": 0.507,
+    "cf_f1": 0.66015625,
+    "cf_ece": 0.22258638734938624,
+    "cf_brier": 0.21939561379262196,
+    "ts_temperature": 3.434158787444833,
+    "ts_recall": 0.509,
+    "ts_f1": 0.6614684860298895,
+    "ts_ece": 0.1311576580399436,
+    "ts_brier": 0.17311673129641658,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.512,
+        "raw_f1": 0.6640726329442282,
+        "ts_recall": 0.522,
+        "ts_f1": 0.6713826366559486
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.521,
+        "raw_f1": 0.6709594333547971,
+        "ts_recall": 0.551,
+        "ts_f1": 0.6943919344675489
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.529,
+        "raw_f1": 0.6769033909149073,
+        "ts_recall": 0.572,
+        "ts_f1": 0.7079207920792079
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.551,
+        "raw_f1": 0.6943919344675489,
+        "ts_recall": 0.623,
+        "ts_f1": 0.7381516587677726
+      }
+    }
+  }
+}

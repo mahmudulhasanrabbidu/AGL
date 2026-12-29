@@ -1,0 +1,71 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__focal__ratio_1to50__seed123",
+  "suite": "imbalance_la",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "focal",
+  "setting": "ratio_1to50",
+  "ratio": 50,
+  "seed": 123,
+  "agl_eps": 0.01,
+  "sub_train_pos_rate": 0.0196078431372549,
+  "pos_weight": 50.0,
+  "best_epoch": 29,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 25.86,
+  "test_metrics": {
+    "accuracy": 0.5375,
+    "precision": 0.9411764705882353,
+    "recall": 0.08,
+    "specificity": 0.995,
+    "f1": 0.14746543778801843,
+    "g_mean": 0.2821347195933177,
+    "roc_auc": 0.705389,
+    "pr_auc": 0.7288534894363861,
+    "brier": 0.3281012991828366,
+    "ece": 0.33004513550501,
+    "had_nan": false,
+    "opt_threshold": 0.04813677111663481,
+    "opt_accuracy": 0.5285,
+    "opt_precision": 0.5157198014340871,
+    "opt_recall": 0.935,
+    "opt_f1": 0.6647707074297903,
+    "opt_g_mean": 0.3377425054682931,
+    "cf_available": false,
+    "ts_temperature": 6.335026120044779,
+    "ts_recall": 0.08,
+    "ts_f1": 0.14746543778801843,
+    "ts_ece": 0.10031076484070794,
+    "ts_brier": 0.2435269905928156,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.083,
+        "raw_f1": 0.15257352941176472,
+        "ts_recall": 0.122,
+        "ts_f1": 0.215929203539823
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.093,
+        "raw_f1": 0.16939890710382513,
+        "ts_recall": 0.219,
+        "ts_f1": 0.3473433782712133
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.11,
+        "raw_f1": 0.19695613249776187,
+        "ts_recall": 0.382,
+        "ts_f1": 0.5141318977119784
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.151,
+        "raw_f1": 0.25900514579759865,
+        "ts_recall": 0.857,
+        "ts_f1": 0.6708414872798435
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "run_id": "adult__mlp__focal__ratio_1to50__seed123",
+  "suite": "imbalance_la",
+  "dataset": "adult",
+  "model": "mlp",
+  "loss": "focal",
+  "setting": "ratio_1to50",
+  "ratio": 50,
+  "seed": 123,
+  "agl_eps": 0.01,
+  "sub_train_pos_rate": 0.019601930036188178,
+  "pos_weight": 50.0,
+  "best_epoch": 9,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 29.4,
+  "test_metrics": {
+    "accuracy": 0.7858605159000955,
+    "precision": 0.9466019417475728,
+    "recall": 0.11123787792355962,
+    "specificity": 0.998026551847865,
+    "f1": 0.1990811638591118,
+    "g_mean": 0.3331941712259144,
+    "roc_auc": 0.8828351254326227,
+    "pr_auc": 0.7191784538651171,
+    "brier": 0.13495483811896333,
+    "ece": 0.099479714622893,
+    "had_nan": false,
+    "opt_threshold": 0.22270013882530884,
+    "opt_accuracy": 0.8277603384741368,
+    "opt_precision": 0.625447112927951,
+    "opt_recall": 0.6982316029663435,
+    "opt_f1": 0.6598382749326146,
+    "opt_g_mean": 0.7787244487788695,
+    "cf_available": false,
+    "ts_temperature": 1.092437118652689,
+    "ts_recall": 0.11123787792355962,
+    "ts_f1": 0.1990811638591118,
+    "ts_ece": 0.09778533843430247,
+    "ts_brier": 0.13340515403262565,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.11865373645179692,
+        "raw_f1": 0.21095334685598377,
+        "ts_recall": 0.12093553907586994,
+        "ts_f1": 0.2145748987854251
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.13976041072447234,
+        "raw_f1": 0.24329692154915591,
+        "ts_recall": 0.14090131203650885,
+        "ts_f1": 0.24503968253968253
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.16600114090131204,
+        "raw_f1": 0.2808880308880309,
+        "ts_recall": 0.17113519680547631,
+        "ts_f1": 0.28776978417266186
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.26354820308043353,
+        "raw_f1": 0.402088772845953,
+        "ts_recall": 0.2932116371933828,
+        "ts_f1": 0.4357778719796524
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Empirical Wall-Clock Runtime (Seconds per Single-Seed Run, 3-Seed Mean) Across All 18 Main Benchmark Tasks on Shared NVIDIA GeForce RTX 5090. Confirms AGL Has Full Practical Parity with Standard BCE (Remark~1 of Main Paper).}
+\label{tab:supp_runtime}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Dataset} & \textbf{Model} & \textbf{BCE} & \textbf{WBCE} & \textbf{Focal} & \textbf{GCE} & \textbf{ASL} & \textbf{AGCE} & \textbf{JAL} & \textbf{AGL} \\
+\midrule
+Adult & MLP & 9.2 & 9.4 & 9.8 & 9.5 & 10.0 & 9.5 & 10.5 & 10.3 \\
+CDC Diabetes & MLP & 31.9 & 32.1 & 33.7 & 32.9 & 33.3 & 32.7 & 35.3 & 34.3 \\
+Credit Card & MLP & 321.7 & 326.9 & 350.0 & 343.6 & 458.5 & 504.3 & 499.8 & 365.5 \\
+Cats vs.\ Dogs & ResNet-18 & 302.6 & 311.4 & 351.9 & 418.7 & 419.4 & 419.2 & 401.2 & 362.6 \\
+Cats vs.\ Dogs & EffNet-B0 & 635.2 & 665.8 & 640.2 & 516.2 & 464.3 & 473.9 & 518.6 & 547.8 \\
+PCam & ResNet-18 & 551.0 & 529.4 & 523.5 & 505.7 & 510.1 & 508.4 & 515.0 & 524.7 \\
+PCam & EffNet-B0 & 1309.0 & 1434.5 & 1300.8 & 1117.0 & 1444.1 & 1249.4 & 1346.1 & 1344.0 \\
+CelebA & ResNet-18 & 582.8 & 579.7 & 584.8 & 574.4 & 587.5 & 589.8 & 581.2 & 581.2 \\
+CelebA & EffNet-B0 & 947.5 & 899.7 & 856.0 & 922.4 & 920.5 & 878.3 & 821.8 & 867.5 \\
+SST-2 & BERT & 1010.5 & 1025.8 & 765.8 & 924.6 & 955.3 & 859.8 & 959.2 & 849.3 \\
+SST-2 & DistilBERT & 475.5 & 522.3 & 557.1 & 563.5 & 476.5 & 470.0 & 545.0 & 575.9 \\
+SST-2 & BiLSTM & 289.2 & 269.3 & 252.1 & 243.2 & 228.4 & 252.9 & 269.1 & 275.3 \\
+IMDB & BERT & 344.3 & 308.0 & 326.4 & 346.7 & 271.3 & 264.8 & 253.2 & 272.8 \\
+IMDB & DistilBERT & 66.9 & 70.1 & 70.5 & 69.6 & 69.6 & 69.4 & 57.9 & 56.3 \\
+IMDB & BiLSTM & 27.0 & 27.0 & 27.4 & 27.4 & 27.4 & 27.1 & 27.9 & 27.6 \\
+CivilComments & BERT & 199.4 & 200.0 & 200.3 & 200.6 & 200.5 & 200.2 & 200.1 & 200.1 \\
+CivilComments & DistilBERT & 105.1 & 105.1 & 105.4 & 105.3 & 105.4 & 105.2 & 105.7 & 105.5 \\
+CivilComments & BiLSTM & 51.1 & 51.4 & 52.2 & 52.3 & 52.4 & 51.8 & 53.6 & 52.8 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Overall Mean (s/run)}} & 403.3 & 409.3 & 389.3 & 387.4 & 401.9 & 387.0 & 400.1 & 391.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}

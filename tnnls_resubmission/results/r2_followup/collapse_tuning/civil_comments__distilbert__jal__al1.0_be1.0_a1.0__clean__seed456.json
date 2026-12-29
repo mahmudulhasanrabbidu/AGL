@@ -1,0 +1,37 @@
+{
+  "run_id": "civil_comments__distilbert__jal__al1.0_be1.0_a1.0__clean__seed456",
+  "suite": "collapse_tuning",
+  "dataset": "civil_comments",
+  "model": "distilbert",
+  "loss": "jal",
+  "hp_tag": "al1.0_be1.0_a1.0",
+  "hp_kwargs": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "a": 1.0
+  },
+  "setting": "clean",
+  "seed": 456,
+  "best_epoch": 3,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 247.53,
+  "test_metrics": {
+    "accuracy": 0.94615,
+    "precision": 0.6945481702763256,
+    "recall": 0.5819774718397998,
+    "specificity": 0.977774154983154,
+    "f1": 0.6332992849846782,
+    "g_mean": 0.7543490775147753,
+    "roc_auc": 0.9328124228484171,
+    "pr_auc": 0.6975597004366234,
+    "brier": 0.04775916200378334,
+    "ece": 0.044378156462941395,
+    "had_nan": false,
+    "opt_threshold": 0.04208772791561884,
+    "opt_accuracy": 0.9355,
+    "opt_precision": 0.58004158004158,
+    "opt_recall": 0.6983729662077597,
+    "opt_f1": 0.6337308347529813,
+    "opt_g_mean": 0.8171343933895374
+  }
+}

@@ -1,0 +1,46 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Hyperparameter Sensitivity Probe for AGCE ($a, q$) and JAL ($\alpha, \beta, a$) on Collapse-Prone Regimes (3 Matched Seeds, AdamW; Mean $\pm$ Std). Untuned AGL Reference Rows ($\epsilon\!=\!0.01$ Default, Plus $\epsilon\!=\!0.05$ on CIFAR-10 Noise) Are Shown for Direct Reference. AGCE Collapses Across All 5 Tested Configurations on Both CivilComments Architectures (30/30 Runs) and Fails Clean Convergence on 4/5 CIFAR-10 $40\%$ $1\!\to\!0$ Configs (3/5 at 0/3 Seeds Plus Partial 2/3-Seed Collapse at $a\!=\!0.5, q\!=\!0.5$ Where 1/3 Seed Converged; Only $a\!=\!0.1, q\!=\!0.5$ Reaches 3/3); on CivilComments, JAL Collapses Across 3/4 Tested Configs ($a\!=\!2.0$) and Recovers at $a\!=\!1.0$, Yet Still Trails Untuned AGL on Every CivilComments Metric and on All CIFAR-10 Discrimination Metrics.}
+\label{tab:supp_r2_collapse_tuning}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lllccccc}
+\toprule
+\textbf{Task} & \textbf{Loss} & \textbf{Hyperparameters} & \textbf{F1 $\uparrow$} & \textbf{Opt-F1 $\uparrow$} & \textbf{PR-AUC $\uparrow$} & \textbf{ECE $\downarrow$} & \textbf{Conv.\ Seeds} \\
+\midrule
+CivilComments / BiLSTM & AGCE & $a\!=\!1.0, q\!=\!1.5$ (default) & 0.000$\pm$0.000 & 0.147$\pm$0.001 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!0.1, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.148$\pm$0.001 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!0.5, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.147$\pm$0.002 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!1.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.147$\pm$0.001 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!2.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.147$\pm$0.001 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!2.0$ (default) & 0.000$\pm$0.000 & 0.147$\pm$0.002 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!0.1, a\!=\!2.0$ & 0.000$\pm$0.000 & 0.147$\pm$0.001 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!5, \beta\!=\!1, a\!=\!2.0$ & 0.000$\pm$0.000 & 0.147$\pm$0.001 & 0.080$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!1.0$ & 0.515$\pm$0.006 & 0.557$\pm$0.004 & 0.579$\pm$0.010 & 0.0494$\pm$0.0018 & 3/3 \\
+ & \textbf{AGL (ref.)} & $\epsilon\!=\!0.01$ (default) & \textbf{0.548$\pm$0.036} & \textbf{0.597$\pm$0.007} & \textbf{0.641$\pm$0.010} & \textbf{0.0181$\pm$0.0091} & \textbf{3/3} \\
+\midrule
+CivilComments / DistilBERT & AGCE & $a\!=\!1.0, q\!=\!1.5$ (default) & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.079$\pm$0.001 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!0.1, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.148$\pm$0.001 & 0.081$\pm$0.001 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!0.5, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.079$\pm$0.001 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!1.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & AGCE & $a\!=\!2.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!2.0$ (default) & 0.000$\pm$0.000 & 0.148$\pm$0.001 & 0.080$\pm$0.001 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!0.1, a\!=\!2.0$ & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.078$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!5, \beta\!=\!1, a\!=\!2.0$ & 0.000$\pm$0.000 & 0.148$\pm$0.000 & 0.079$\pm$0.000 & 0.0799$\pm$0.0000 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!1.0$ & 0.638$\pm$0.005 & 0.639$\pm$0.005 & 0.696$\pm$0.002 & 0.0436$\pm$0.0017 & 3/3 \\
+ & \textbf{AGL (ref.)} & $\epsilon\!=\!0.01$ (default) & \textbf{0.653$\pm$0.005} & \textbf{0.659$\pm$0.001} & \textbf{0.730$\pm$0.002} & \textbf{0.0200$\pm$0.0025} & \textbf{3/3} \\
+\midrule
+CIFAR-10 ($40\%$ $1\!\to\!0$) & AGCE & $a\!=\!1.0, q\!=\!1.5$ (default) & 0.000$\pm$0.000 & 0.664$\pm$0.002 & 0.585$\pm$0.063 & 0.4995$\pm$0.0002 & 0/3 \\
+ & AGCE & $a\!=\!0.1, q\!=\!0.5$ & 0.736$\pm$0.025 & 0.786$\pm$0.001 & 0.874$\pm$0.005 & 0.1584$\pm$0.0303 & 3/3 \\
+ & AGCE & $a\!=\!0.5, q\!=\!0.5$ & 0.093$\pm$0.160 & 0.659$\pm$0.007 & 0.658$\pm$0.025 & 0.4598$\pm$0.0528 & 1/3 \\
+ & AGCE & $a\!=\!1.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.666$\pm$0.002 & 0.611$\pm$0.052 & 0.4976$\pm$0.0008 & 0/3 \\
+ & AGCE & $a\!=\!2.0, q\!=\!0.5$ & 0.000$\pm$0.000 & 0.660$\pm$0.009 & 0.647$\pm$0.002 & 0.4981$\pm$0.0003 & 0/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!2.0$ (default) & 0.629$\pm$0.027 & 0.709$\pm$0.005 & 0.780$\pm$0.024 & 0.2012$\pm$0.0235 & 3/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!0.1, a\!=\!2.0$ & 0.000$\pm$0.000 & 0.666$\pm$0.001 & 0.588$\pm$0.050 & 0.4965$\pm$0.0007 & 0/3 \\
+ & JAL & $\alpha\!=\!5, \beta\!=\!1, a\!=\!2.0$ & 0.122$\pm$0.139 & 0.664$\pm$0.003 & 0.601$\pm$0.132 & 0.4513$\pm$0.0527 & 2/3 \\
+ & JAL & $\alpha\!=\!1, \beta\!=\!1, a\!=\!1.0$ & 0.675$\pm$0.027 & 0.733$\pm$0.017 & 0.811$\pm$0.031 & 0.1119$\pm$0.0510 & 3/3 \\
+ & \textbf{AGL (ref.)} & $\epsilon\!=\!0.01$ (default, 3-seed) & 0.788$\pm$0.022 & 0.812$\pm$0.003 & 0.880$\pm$0.005 & \textbf{0.1021$\pm$0.0305} & \textbf{3/3} \\
+ & \textbf{AGL-0.05 (ref.)} & $\epsilon\!=\!0.05$ (5-seed) & \textbf{0.795$\pm$0.026} & \textbf{0.818$\pm$0.010} & \textbf{0.891$\pm$0.014} & 0.1131$\pm$0.0309 & \textbf{5/5} \\
+\bottomrule
+\end{tabular}
+\end{table*}

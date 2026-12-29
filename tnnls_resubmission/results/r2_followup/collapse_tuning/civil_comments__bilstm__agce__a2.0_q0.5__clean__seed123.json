@@ -1,0 +1,36 @@
+{
+  "run_id": "civil_comments__bilstm__agce__a2.0_q0.5__clean__seed123",
+  "suite": "collapse_tuning",
+  "dataset": "civil_comments",
+  "model": "bilstm",
+  "loss": "agce",
+  "hp_tag": "a2.0_q0.5",
+  "hp_kwargs": {
+    "a": 2.0,
+    "q": 0.5
+  },
+  "setting": "clean",
+  "seed": 123,
+  "best_epoch": 1,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 118.21,
+  "test_metrics": {
+    "accuracy": 0.9201,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "f1": 0.0,
+    "g_mean": 0.0,
+    "roc_auc": 0.5017637319445742,
+    "pr_auc": 0.07944842261646506,
+    "brier": 0.07989733460624214,
+    "ece": 0.07988326386587151,
+    "had_nan": false,
+    "opt_threshold": 1.4925480129389533e-05,
+    "opt_accuracy": 0.23275,
+    "opt_precision": 0.08116507220766558,
+    "opt_recall": 0.8335419274092616,
+    "opt_f1": 0.14792603698150925,
+    "opt_g_mean": 0.38796842555459454
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__agl__eps_0.1__seed123",
+  "suite": "calibration_ts",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "agl",
+  "setting": "eps_0.1",
+  "seed": 123,
+  "agl_eps": 0.1,
+  "train_pos_rate": 0.5,
+  "pos_weight": 1.0,
+  "best_epoch": 28,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 43.49,
+  "test_metrics": {
+    "accuracy": 0.8725,
+    "precision": 0.8585178055822906,
+    "recall": 0.892,
+    "specificity": 0.853,
+    "f1": 0.8749386954389407,
+    "g_mean": 0.8722820644722669,
+    "roc_auc": 0.944149,
+    "pr_auc": 0.9488481100123226,
+    "brier": 0.10511013275140582,
+    "ece": 0.08229526225444136,
+    "had_nan": false,
+    "opt_threshold": 0.5445592046184614,
+    "opt_accuracy": 0.874,
+    "opt_precision": 0.8638132295719845,
+    "opt_recall": 0.888,
+    "opt_f1": 0.8757396449704142,
+    "opt_g_mean": 0.8738878646599917,
+    "cf_available": true,
+    "cf_recall": 0.884,
+    "cf_f1": 0.8765493306891423,
+    "cf_ece": 0.06317427114303928,
+    "cf_brier": 0.10295172035287098,
+    "ts_temperature": 2.5974591303860595,
+    "ts_recall": 0.892,
+    "ts_f1": 0.8749386954389407,
+    "ts_ece": 0.04896246838816716,
+    "ts_brier": 0.09611668772684552,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.894,
+        "raw_f1": 0.8747553816046967,
+        "ts_recall": 0.896,
+        "ts_f1": 0.8754274548119199
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.896,
+        "raw_f1": 0.875,
+        "ts_recall": 0.898,
+        "ts_f1": 0.8718446601941747
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.897,
+        "raw_f1": 0.8742690058479532,
+        "ts_recall": 0.905,
+        "ts_f1": 0.8706108706108706
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.903,
+        "raw_f1": 0.8724637681159421,
+        "ts_recall": 0.917,
+        "ts_f1": 0.8679602460955986
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Expanded 5-Seed Controlled Class-Imbalance Sweep Including Logit Adjustment (Menon et~al., ICLR 2021; Seeds \texttt{42, 123, 456, 789, 1024}, AdamW) on Adult (MLP) and Binary CIFAR-10 (ResNet-18). Panel~A Reports Clean Test \texttt{PR-AUC} $\uparrow$ and Panel~B Reports Validation-Tuned \texttt{Opt-F1} $\uparrow$ (5-Seed Mean $\pm$ Std). Bold Indicates Best Per Column. Confirms Logit Adjustment and ASL Outperform Additive AGL on Extreme $1{:}25$--$1{:}100$ Visual Scarcity While AGL Remains Competitive Through $1{:}10$ and Leads Adult $1{:}1$/$1{:}10$ \texttt{Opt-F1}.}
+\label{tab:supp_r2_imbalance_la}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Loss} & \textbf{1:1} & \textbf{1:10} & \textbf{1:25} & \textbf{1:50} & \textbf{1:100} \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: Clean Test \texttt{PR-AUC} $\uparrow$ (5-Seed Mean $\pm$ Std)}} \\
+\midrule
+Adult & BCE & 0.761$\pm$0.004 & 0.764$\pm$0.002 & 0.744$\pm$0.004 & 0.728$\pm$0.005 & 0.722$\pm$0.002 \\
+ & WBCE & 0.761$\pm$0.004 & 0.759$\pm$0.002 & 0.744$\pm$0.003 & 0.728$\pm$0.003 & 0.718$\pm$0.004 \\
+ & Logit Adj. & 0.761$\pm$0.004 & 0.763$\pm$0.004 & \textbf{0.748$\pm$0.002} & 0.729$\pm$0.004 & \textbf{0.726$\pm$0.006} \\
+ & Focal & 0.761$\pm$0.003 & 0.763$\pm$0.002 & 0.744$\pm$0.001 & 0.721$\pm$0.003 & 0.708$\pm$0.003 \\
+ & ASL & 0.760$\pm$0.002 & \textbf{0.767$\pm$0.003} & 0.747$\pm$0.002 & \textbf{0.731$\pm$0.004} & 0.715$\pm$0.003 \\
+ & \textbf{AGL} & \textbf{0.762$\pm$0.002} & 0.765$\pm$0.002 & 0.744$\pm$0.006 & 0.723$\pm$0.005 & 0.710$\pm$0.005 \\
+ & \textbf{AGL-0.05} & 0.758$\pm$0.004 & 0.762$\pm$0.002 & 0.744$\pm$0.005 & 0.716$\pm$0.001 & 0.701$\pm$0.007 \\
+\midrule
+CIFAR-10 Bin. & BCE & 0.953$\pm$0.001 & \textbf{0.890$\pm$0.006} & 0.777$\pm$0.041 & 0.707$\pm$0.028 & 0.630$\pm$0.039 \\
+ & WBCE & 0.953$\pm$0.001 & 0.870$\pm$0.008 & 0.748$\pm$0.017 & 0.658$\pm$0.035 & 0.600$\pm$0.030 \\
+ & Logit Adj. & 0.953$\pm$0.001 & \textbf{0.890$\pm$0.002} & \textbf{0.832$\pm$0.007} & 0.739$\pm$0.020 & 0.637$\pm$0.037 \\
+ & Focal & 0.951$\pm$0.002 & 0.884$\pm$0.007 & 0.812$\pm$0.018 & 0.734$\pm$0.024 & 0.605$\pm$0.036 \\
+ & ASL & \textbf{0.954$\pm$0.002} & 0.882$\pm$0.004 & 0.813$\pm$0.013 & \textbf{0.751$\pm$0.021} & \textbf{0.640$\pm$0.030} \\
+ & \textbf{AGL} & 0.951$\pm$0.003 & 0.886$\pm$0.006 & 0.772$\pm$0.058 & 0.645$\pm$0.042 & 0.608$\pm$0.044 \\
+ & \textbf{AGL-0.05} & 0.950$\pm$0.002 & 0.883$\pm$0.004 & 0.715$\pm$0.022 & 0.626$\pm$0.016 & 0.577$\pm$0.012 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Validation-Tuned \texttt{Opt-F1} $\uparrow$ (5-Seed Mean $\pm$ Std)}} \\
+\midrule
+Adult & BCE & 0.684$\pm$0.004 & 0.679$\pm$0.003 & 0.671$\pm$0.003 & \textbf{0.664$\pm$0.006} & \textbf{0.651$\pm$0.003} \\
+ & WBCE & 0.684$\pm$0.004 & 0.682$\pm$0.002 & \textbf{0.672$\pm$0.003} & 0.661$\pm$0.004 & 0.644$\pm$0.006 \\
+ & Logit Adj. & 0.684$\pm$0.004 & 0.679$\pm$0.002 & 0.669$\pm$0.003 & 0.662$\pm$0.007 & 0.649$\pm$0.009 \\
+ & Focal & 0.684$\pm$0.002 & 0.681$\pm$0.005 & 0.665$\pm$0.004 & 0.659$\pm$0.005 & 0.642$\pm$0.003 \\
+ & ASL & 0.683$\pm$0.005 & 0.682$\pm$0.003 & 0.671$\pm$0.002 & 0.658$\pm$0.007 & 0.645$\pm$0.005 \\
+ & \textbf{AGL} & \textbf{0.686$\pm$0.003} & \textbf{0.685$\pm$0.002} & 0.669$\pm$0.004 & 0.659$\pm$0.006 & 0.642$\pm$0.002 \\
+ & \textbf{AGL-0.05} & 0.685$\pm$0.002 & 0.679$\pm$0.002 & 0.666$\pm$0.004 & 0.655$\pm$0.004 & 0.633$\pm$0.004 \\
+\midrule
+CIFAR-10 Bin. & BCE & \textbf{0.879$\pm$0.005} & 0.786$\pm$0.005 & 0.708$\pm$0.016 & 0.671$\pm$0.007 & 0.666$\pm$0.006 \\
+ & WBCE & \textbf{0.879$\pm$0.005} & 0.782$\pm$0.008 & 0.692$\pm$0.016 & 0.663$\pm$0.003 & 0.664$\pm$0.005 \\
+ & Logit Adj. & \textbf{0.879$\pm$0.005} & \textbf{0.788$\pm$0.009} & \textbf{0.728$\pm$0.005} & \textbf{0.682$\pm$0.009} & 0.665$\pm$0.001 \\
+ & Focal & 0.872$\pm$0.003 & 0.787$\pm$0.009 & 0.726$\pm$0.013 & 0.677$\pm$0.011 & 0.661$\pm$0.007 \\
+ & ASL & 0.878$\pm$0.010 & 0.779$\pm$0.007 & 0.723$\pm$0.014 & 0.675$\pm$0.008 & \textbf{0.669$\pm$0.004} \\
+ & \textbf{AGL} & 0.876$\pm$0.004 & 0.787$\pm$0.007 & 0.707$\pm$0.019 & 0.666$\pm$0.004 & 0.666$\pm$0.003 \\
+ & \textbf{AGL-0.05} & 0.874$\pm$0.005 & 0.785$\pm$0.005 & 0.684$\pm$0.005 & 0.664$\pm$0.002 & 0.664$\pm$0.003 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,74 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__agl__eps_0.1__seed42",
+  "suite": "calibration_ts",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "agl",
+  "setting": "eps_0.1",
+  "seed": 42,
+  "agl_eps": 0.1,
+  "train_pos_rate": 0.5,
+  "pos_weight": 1.0,
+  "best_epoch": 27,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 43.61,
+  "test_metrics": {
+    "accuracy": 0.8735,
+    "precision": 0.8679802955665025,
+    "recall": 0.881,
+    "specificity": 0.866,
+    "f1": 0.8744416873449131,
+    "g_mean": 0.8734678013527459,
+    "roc_auc": 0.942519,
+    "pr_auc": 0.9474260981691776,
+    "brier": 0.10359294465202239,
+    "ece": 0.07645871730654523,
+    "had_nan": false,
+    "opt_threshold": 0.49641424604461315,
+    "opt_accuracy": 0.874,
+    "opt_precision": 0.8681102362204725,
+    "opt_recall": 0.882,
+    "opt_f1": 0.875,
+    "opt_g_mean": 0.8739633859607621,
+    "cf_available": true,
+    "cf_recall": 0.867,
+    "cf_f1": 0.8717948717948718,
+    "cf_ece": 0.07657313164259003,
+    "cf_brier": 0.1038284570631973,
+    "ts_temperature": 2.357904084835935,
+    "ts_recall": 0.881,
+    "ts_f1": 0.8744416873449131,
+    "ts_ece": 0.035510826981215216,
+    "ts_brier": 0.09531684320135668,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.882,
+        "raw_f1": 0.8732673267326733,
+        "ts_recall": 0.883,
+        "ts_f1": 0.8738248391885205
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.884,
+        "raw_f1": 0.8730864197530864,
+        "ts_recall": 0.888,
+        "ts_f1": 0.8735858337432366
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.886,
+        "raw_f1": 0.8733366190241498,
+        "ts_recall": 0.893,
+        "ts_f1": 0.8733496332518338
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.89,
+        "raw_f1": 0.8729769494850417,
+        "ts_recall": 0.909,
+        "ts_f1": 0.8727796447431589
+      }
+    }
+  }
+}

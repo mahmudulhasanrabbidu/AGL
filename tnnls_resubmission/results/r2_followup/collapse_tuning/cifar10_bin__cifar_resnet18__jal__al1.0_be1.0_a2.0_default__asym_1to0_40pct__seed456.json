@@ -1,0 +1,37 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__jal__al1.0_be1.0_a2.0_default__asym_1to0_40pct__seed456",
+  "suite": "collapse_tuning",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "jal",
+  "hp_tag": "al1.0_be1.0_a2.0_default",
+  "hp_kwargs": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "a": 2.0
+  },
+  "setting": "asym_1to0_40pct",
+  "seed": 456,
+  "best_epoch": 18,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 51.35,
+  "test_metrics": {
+    "accuracy": 0.6905,
+    "precision": 0.7917304747320061,
+    "recall": 0.517,
+    "specificity": 0.864,
+    "f1": 0.6255293405928615,
+    "g_mean": 0.6683472151509274,
+    "roc_auc": 0.76331,
+    "pr_auc": 0.771407255365701,
+    "brier": 0.2426480777571012,
+    "ece": 0.1964724470896807,
+    "had_nan": false,
+    "opt_threshold": 0.04742587317756679,
+    "opt_accuracy": 0.6795,
+    "opt_precision": 0.6458164094232332,
+    "opt_recall": 0.795,
+    "opt_f1": 0.712684894666069,
+    "opt_g_mean": 0.6696118278525253
+  }
+}

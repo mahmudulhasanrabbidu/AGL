@@ -1,0 +1,70 @@
+{
+  "run_id": "cdc_diabetes__mlp__focal__baseline__seed123",
+  "suite": "calibration_ts",
+  "dataset": "cdc_diabetes",
+  "model": "mlp",
+  "loss": "focal",
+  "setting": "baseline",
+  "seed": 123,
+  "agl_eps": 0.01,
+  "train_pos_rate": 0.1393318921327591,
+  "pos_weight": 6.177107729558238,
+  "best_epoch": 22,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 77.15,
+  "test_metrics": {
+    "accuracy": 0.8663407968043729,
+    "precision": 0.6028571428571429,
+    "recall": 0.11938890984534138,
+    "specificity": 0.9872671755725191,
+    "f1": 0.1993073047858942,
+    "g_mean": 0.3433201884796353,
+    "roc_auc": 0.8290248962655601,
+    "pr_auc": 0.42627246577443717,
+    "brier": 0.12063262496492767,
+    "ece": 0.14285968532556326,
+    "had_nan": false,
+    "opt_threshold": 0.3900110845418967,
+    "opt_accuracy": 0.8067907074529591,
+    "opt_precision": 0.37961005402865866,
+    "opt_recall": 0.6095812900792154,
+    "opt_f1": 0.4678633468442386,
+    "opt_g_mean": 0.7150290417610368,
+    "cf_available": false,
+    "ts_temperature": 0.3865604908678301,
+    "ts_recall": 0.11938890984534138,
+    "ts_f1": 0.1993073047858942,
+    "ts_ece": 0.004946703074208669,
+    "ts_brier": 0.09708028808034494,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.15560165975103735,
+        "raw_f1": 0.24513445253305602,
+        "ts_recall": 0.13334590720482836,
+        "ts_f1": 0.21784008627330148
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.24613353451527725,
+        "raw_f1": 0.33474413235859946,
+        "ts_recall": 0.16258015843078083,
+        "ts_f1": 0.2533803644914756
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.33685401735194265,
+        "raw_f1": 0.39399955879108756,
+        "ts_recall": 0.1937004903809883,
+        "ts_f1": 0.2859529444521788
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.5660128253489249,
+        "raw_f1": 0.4638689234098462,
+        "ts_recall": 0.2880045265937382,
+        "ts_f1": 0.3646567164179104
+      }
+    }
+  }
+}

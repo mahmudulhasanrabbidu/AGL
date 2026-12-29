@@ -1,0 +1,71 @@
+{
+  "run_id": "adult__mlp__focal__ratio_1to100__seed42",
+  "suite": "imbalance_la",
+  "dataset": "adult",
+  "model": "mlp",
+  "loss": "focal",
+  "setting": "ratio_1to100",
+  "ratio": 100,
+  "seed": 42,
+  "agl_eps": 0.01,
+  "sub_train_pos_rate": 0.009897974722095325,
+  "pos_weight": 50.0,
+  "best_epoch": 8,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 30.02,
+  "test_metrics": {
+    "accuracy": 0.7685273645421046,
+    "precision": 1.0,
+    "recall": 0.032515687393040504,
+    "specificity": 1.0,
+    "f1": 0.06298342541436464,
+    "g_mean": 0.18032106752412627,
+    "roc_auc": 0.8685914105728025,
+    "pr_auc": 0.7031364993139515,
+    "brier": 0.15150625088187897,
+    "ece": 0.12393635557921236,
+    "had_nan": false,
+    "opt_threshold": 0.1645164628965632,
+    "opt_accuracy": 0.8074245939675174,
+    "opt_precision": 0.5788018433179724,
+    "opt_recall": 0.7164860239589276,
+    "opt_f1": 0.6403262809074688,
+    "opt_g_mean": 0.7739507720577712,
+    "cf_available": false,
+    "ts_temperature": 1.2610227321939174,
+    "ts_recall": 0.032515687393040504,
+    "ts_f1": 0.06298342541436464,
+    "ts_ece": 0.12140748691485721,
+    "ts_brier": 0.14524169494120473,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.03593839132915003,
+        "raw_f1": 0.06938325991189427,
+        "ts_recall": 0.03650884198516828,
+        "ts_f1": 0.07044578976334617
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.04335424985738734,
+        "raw_f1": 0.08310552214324768,
+        "ts_recall": 0.04848830576155162,
+        "ts_f1": 0.09249183895538629
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.06046776953793497,
+        "raw_f1": 0.11397849462365592,
+        "ts_recall": 0.07187678265830005,
+        "ts_f1": 0.1339712918660287
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.10781517398745008,
+        "raw_f1": 0.19374679651460788,
+        "ts_recall": 0.14318311466058187,
+        "ts_f1": 0.24790123456790122
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "run_id": "cifar10_bin__cifar_resnet18__bce_eps__eps_0.01__seed42",
+  "suite": "calibration_ts",
+  "dataset": "cifar10_bin",
+  "model": "cifar_resnet18",
+  "loss": "bce_eps",
+  "setting": "eps_0.01",
+  "seed": 42,
+  "agl_eps": 0.01,
+  "train_pos_rate": 0.5,
+  "pos_weight": 1.0,
+  "best_epoch": 30,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 43.66,
+  "test_metrics": {
+    "accuracy": 0.881,
+    "precision": 0.8825301204819277,
+    "recall": 0.879,
+    "specificity": 0.883,
+    "f1": 0.8807615230460922,
+    "g_mean": 0.8809977298495155,
+    "roc_auc": 0.948969,
+    "pr_auc": 0.9524971869847857,
+    "brier": 0.09908059678389307,
+    "ece": 0.08421622224073402,
+    "had_nan": false,
+    "opt_threshold": 0.49878692864965374,
+    "opt_accuracy": 0.881,
+    "opt_precision": 0.8825301204819277,
+    "opt_recall": 0.879,
+    "opt_f1": 0.8807615230460922,
+    "opt_g_mean": 0.8809977298495155,
+    "cf_available": true,
+    "cf_recall": 0.879,
+    "cf_f1": 0.8807615230460922,
+    "cf_ece": 0.07531982572620982,
+    "cf_brier": 0.09782910364216263,
+    "ts_temperature": 2.7894624031447477,
+    "ts_recall": 0.879,
+    "ts_f1": 0.8807615230460922,
+    "ts_ece": 0.01684986862002154,
+    "ts_brier": 0.08831199745970122,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.879,
+        "raw_f1": 0.8807615230460922,
+        "ts_recall": 0.879,
+        "ts_f1": 0.879
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.88,
+        "raw_f1": 0.879560219890055,
+        "ts_recall": 0.882,
+        "ts_f1": 0.8745661874070402
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.88,
+        "raw_f1": 0.8778054862842892,
+        "ts_recall": 0.884,
+        "ts_f1": 0.8713652045342534
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.883,
+        "raw_f1": 0.8746904408122833,
+        "ts_recall": 0.903,
+        "ts_f1": 0.8754241396025206
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "run_id": "cdc_diabetes__mlp__asl__baseline__seed123",
+  "suite": "calibration_ts",
+  "dataset": "cdc_diabetes",
+  "model": "mlp",
+  "loss": "asl",
+  "setting": "baseline",
+  "seed": 123,
+  "agl_eps": 0.01,
+  "train_pos_rate": 0.1393318921327591,
+  "pos_weight": 6.177107729558238,
+  "best_epoch": 21,
+  "skipped_nan_batches": 0,
+  "elapsed_sec": 78.21,
+  "test_metrics": {
+    "accuracy": 0.7086618311783874,
+    "precision": 0.2999446596568899,
+    "recall": 0.8178046020369671,
+    "specificity": 0.6909923664122137,
+    "f1": 0.43891082093329287,
+    "g_mean": 0.7517291648089242,
+    "roc_auc": 0.8291155836340025,
+    "pr_auc": 0.4254858688570293,
+    "brier": 0.19997583745878855,
+    "ece": 0.3157110716120866,
+    "had_nan": false,
+    "opt_threshold": 0.5779718446113501,
+    "opt_accuracy": 0.8190371071165773,
+    "opt_precision": 0.39498806682577564,
+    "opt_recall": 0.561863447755564,
+    "opt_f1": 0.46387418249766427,
+    "opt_g_mean": 0.6953991659885639,
+    "cf_available": false,
+    "ts_temperature": 0.4671659036612965,
+    "ts_recall": 0.8178046020369671,
+    "ts_f1": 0.43891082093329287,
+    "ts_ece": 0.2812577844667197,
+    "ts_brier": 0.18754903697254566,
+    "shifted_thresholds": {
+      "eps_0.01": {
+        "threshold": 0.49,
+        "raw_recall": 0.8408147868728781,
+        "raw_f1": 0.4322909090909091,
+        "ts_recall": 0.8291210863824972,
+        "ts_f1": 0.4360462232802658
+      },
+      "eps_0.03": {
+        "threshold": 0.47,
+        "raw_recall": 0.8764617125612977,
+        "raw_f1": 0.4138760242251514,
+        "ts_recall": 0.8479818936250472,
+        "ts_f1": 0.428312851290845
+      },
+      "eps_0.05": {
+        "threshold": 0.45,
+        "raw_recall": 0.9066390041493776,
+        "raw_f1": 0.39552392314970997,
+        "ts_recall": 0.8666540927951716,
+        "ts_f1": 0.4205757173584733
+      },
+      "eps_0.1": {
+        "threshold": 0.4,
+        "raw_recall": 0.9586948321388156,
+        "raw_f1": 0.3472943427165892,
+        "ts_recall": 0.9026782346284421,
+        "ts_f1": 0.3983685700016647
+      }
+    }
+  }
+}

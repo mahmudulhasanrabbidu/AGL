@@ -1,0 +1,160 @@
+\documentclass[letterpaper,journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\Lagl}{\mathcal{L}_{\mathrm{AGL}}}
+\newcommand{\Lbceeps}{\mathcal{L}_{\mathrm{BCE},\epsilon}}
+\newcommand{\yhat}{\hat{y}}
+\newcommand{\clip}{\operatorname{clip}}
+
+\begin{document}
+
+\title{Supplementary Material for ``Asymmetric Generalized Logarithmic Loss: Redescending False-Negative Damping, Closed-Form Calibration Recovery, and Multi-Domain Validation''}
+
+\author{Md.~Mahmudul~Hasan~Rabbi, Md~Mehedi~Hasan, Shifat~E.~Arman, and~AKM~Azad%
+\thanks{Resubmission to IEEE Transactions on Neural Networks and Learning Systems (Previous ID: TNNLS-2026-P-47149). (Corresponding author: Md Mehedi Hasan.)}%
+\thanks{Md.~Mahmudul~Hasan~Rabbi is with the Department of Applied Mathematics, University of Dhaka, Dhaka 1000, Bangladesh.}%
+\thanks{Md~Mehedi~Hasan and Shifat~E.~Arman are with the Department of Robotics and Mechatronics Engineering, University of Dhaka, Dhaka 1000, Bangladesh.}%
+\thanks{AKM~Azad is with the Department of Mathematics and Statistics, Faculty of Science, Imam Mohammad Ibn Saud Islamic University (IMSIU), Riyadh 13318, Saudi Arabia.}}
+
+\markboth{Supplementary Material --- IEEE TNNLS Resubmission (TNNLS-2026-P-47149)}%
+{Rabbi \MakeLowercase{\textit{et al.}}: AGL Loss (Supplementary Material)}
+
+\maketitle
+
+\appendices
+
+\section{Experimental Environment, Baseline Formulations, and Numerical Health}
+\label{sec:supp-env}
+
+All 1,470 primary benchmark runs plus 1,217 extended stress-test runs (2,687 runs total; Appendix~\ref{sec:supp-r2}) were executed on a shared Ubuntu Linux workstation equipped with an \textbf{NVIDIA GeForce RTX 5090 (32\,GB VRAM, CUDA 13.2, driver 595.99.02)} using Python 3.13, PyTorch with native \texttt{bfloat16} mixed precision for Transformer and CNN backbones, and strict \texttt{float32} precision for all BiLSTM passes and all loss evaluations. Under \texttt{bfloat16} Transformer kernels, identical-formula BCE and $w_+=1$ WBCE runs can exhibit minor non-deterministic floating-point drift ($\le 0.004$) on SST-2 BERT and IMDB DistilBERT, whereas all \texttt{float32} runs remain bit-identical.
+
+\textbf{Exact Binary ($K=2$) Baseline Formulations.} Let $z \in \mathbb{R}$ denote the raw scalar logit, $\yhat = \sigma(z) \in (0, 1)$, $y \in \{0, 1\}$, and $p_t = y\yhat + (1-y)(1-\yhat)$ (all evaluated in \texttt{float32}):
+\begin{itemize}
+    \item \textbf{BCE / WBCE:} $\mathcal{L}_{\mathrm{WBCE}} = -w_+ y\log\yhat - (1-y)\log(1-\yhat)$ via numerically stable \texttt{BCEWithLogits}, with $w_+ = 1$ for BCE and $w_+ = \min(50, \max(1, (1-\pi)/\pi))$ for WBCE (reducing to $w_+=1$ on balanced/positive-majority tasks).
+    \item \textbf{Symmetric $\Lbceeps$:} $-y\log(\yhat+\epsilon) - (1-y)\log(1-\yhat+\epsilon)$, with closed-form inverse $\clip((\yhat+\epsilon)/(1+2\epsilon), 0, 1)$.
+    \item \textbf{Focal ($\gamma=2.0$):} $(1-p_t)^\gamma \cdot \mathcal{L}_{\mathrm{BCE}}(y, z)$.
+    \item \textbf{GCE ($q=0.7$):} $(1 - \max(p_t, 10^{-7})^q)/q$.
+    \item \textbf{SCE ($\alpha=0.5, \beta=0.5, A=-4.0$):} $\alpha\,\mathcal{L}_{\mathrm{BCE}}(y, z) + \beta (-A)\,[y(1-\yhat) + (1-y)\yhat]$.
+    \item \textbf{ASL ($\gamma_+=0, \gamma_-=4.0, m=0.05$):} $-y\log\yhat - (1-y)\,p_m^{\gamma_-}\log(\max(1-p_m, 10^{-7}))$, where $p_m = \max(\yhat - m, 0)$ (evaluated via \texttt{logsigmoid} on $y=1$ to avoid $0^0$ autograd \texttt{NaN}).
+    \item \textbf{AGCE ($a=1.0, q=1.5$):} $[(a+1)^q - (a+p_t)^q]/q$.
+    \item \textbf{JAL ($\alpha=1.0, \beta=1.0, a=2.0$):} $\alpha\,\mathcal{L}_{\mathrm{NCE}} + \beta\,\mathcal{L}_{\mathrm{AMSE}}$ with $\tilde{p} = \clip(\yhat, 10^{-7}, 1-10^{-7})$, $\tilde{p}_t = y\tilde{p} + (1-y)(1-\tilde{p})$, $\mathcal{L}_{\mathrm{NCE}} = -\log(\tilde{p}_t) / \max(-\log\tilde{p} - \log(1-\tilde{p}), 10^{-6})$, and $\mathcal{L}_{\mathrm{AMSE}} = \tfrac{1}{2}[(a-\tilde{p}_t)^2 + (1-\tilde{p}_t)^2]$.
+    \item \textbf{Label Smoothing ($\alpha_{\mathrm{ls}}=0.1$):} $\mathcal{L}_{\mathrm{BCE}}(y_{\mathrm{ls}}, z)$ with $y_{\mathrm{ls}} = (1-\alpha_{\mathrm{ls}})y + 0.5\alpha_{\mathrm{ls}}$ and closed-form inverse $\clip((\yhat - 0.5\alpha_{\mathrm{ls}})/(1-\alpha_{\mathrm{ls}}), 0, 1)$.
+    \item \textbf{Logit Adjustment ($\tau=1.0$; Menon et~al., ICLR 2021):} $\mathcal{L}_{\mathrm{BCE}}(y, z + \tau\log(\pi/(1-\pi)))$ evaluated in the extended calibration and 5-seed imbalance suites (Appendix~\ref{sec:supp-r2}), with exact closed-form inverse $\sigma(z + \tau\log(\pi/(1-\pi)))$.
+    \item \textbf{AGL ($\epsilon \in (0, 0.5), \delta = \max(0.1\epsilon, 10^{-6}), p_0 = \epsilon+\delta$):} Eq.~(2) of the main paper, with safe inner clamping $\max(\yhat-\epsilon, \delta)$ inside \texttt{torch.where} to prevent unused-branch $0\times\infty=\texttt{NaN}$ backward gradients.
+\end{itemize}
+
+\textbf{Preprocessing and Data Augmentation.}
+\begin{itemize}
+    \item \emph{Tabular (Adult, CDC Diabetes, Credit Card):} Stratified 70/15/15 split (seed 42); Adult categorical missing values filled with \texttt{"Unknown"} and one-hot encoded prior to splitting; \texttt{StandardScaler} fitted strictly on the training split and applied to validation/test splits.
+    \item \emph{Large-Scale Vision (Cats vs.\ Dogs $224^2$, PCam $96^2$, CelebA $128^2$):} Resize to target resolution, training-only \texttt{RandomHorizontalFlip}, and ImageNet normalization ($\mu=(0.485,0.456,0.406), \sigma=(0.229,0.224,0.225)$).
+    \item \emph{Binary CIFAR-10 ($32^2$, Cat vs.\ Dog):} Training-only \texttt{RandomCrop(32, padding=4)} + \texttt{RandomHorizontalFlip} and CIFAR-10 normalization ($\mu=(0.4914,0.4822,0.4465), \sigma=(0.2470,0.2435,0.2616)$).
+    \item \emph{Text (SST-2 $L=128$, IMDB $L=256$, CivilComments $L=160$):} Fixed-length WordPiece tokenization (\texttt{distilbert-base-uncased} for DistilBERT; \texttt{bert-base-uncased} for BERT and BiLSTM; shared 30,522 vocabulary) with truncation and padding.
+\end{itemize}
+
+Training hyperparameters held fixed across all losses (complementing Table~II of the main paper): weight decay is $10^{-4}$ for tabular, vision, and all ablation suites and $0.01$ for text tasks; linear learning-rate warmup ramps from $0.1\times$ to $1.0\times$ peak LR over $10\%$ of steps (BERT/DistilBERT) or $5\%$ of steps (all other models) followed by cosine decay to $0.01\times$ peak LR with global gradient clipping at $1.0$ and \texttt{drop\_last=True} on training minibatches. Transformer classifiers pool the \texttt{[CLS]} representation with $0.1$ dropout; BiLSTM applies attention-masked mean pooling with $0.2$ dropout. In the imbalance suite, $1{:}1$ subsamples both classes to $\min(n_+, n_-)$ while $1{:}r$ ($r\ge 10$) retains all negatives and subsamples positives to $\max(10, \mathrm{round}(n_-/r))$, with WBCE capped at $w_+ = \min(50, r)$ and checkpoint selection via validation \texttt{PR-AUC}. In the noise suite, validation and test splits remain clean (selection via validation \texttt{F1}; WBCE uses the clean dataset prior $w_+ = 1.0$ on CIFAR-10 and $3.18$ on Adult). In the optimizer-invariance suite, learning rates are $10^{-3}$ (AdamW, RMSProp) and $10^{-2}$ (SGD with momentum $0.9$).
+
+Every run across all five suites enforced \textbf{Common Random Numbers (CRN)} over three matched seeds (\texttt{42, 123, 456}), resetting Python, NumPy, PyTorch, CUDA, and DataLoader worker RNGs immediately before initializing each loss run. Atomic JSON checkpointing guaranteed intact resumption without corruption. All code, raw JSON logs, and reproduction scripts are available at \url{https://github.com/mahmudulhasanrabbidu/AGL}. Post-run integrity checks verified:
+\begin{itemize}
+    \item \textbf{Main suite:} 432/432 completed (9 datasets, 18 tasks, 8 losses, 3 seeds), 0 \texttt{had\_nan}, 0 skipped non-finite batches.
+    \item \textbf{Calibration $\epsilon$-sweep:} 162/162 completed (3 datasets, 7 $\epsilon$ points for AGL and $\Lbceeps$ + 4 baselines, 3 seeds), 0 \texttt{had\_nan}.
+    \item \textbf{Controlled imbalance sweep:} 270/270 completed (Adult \& CIFAR-10 Bin., $1{:}1 \to 1{:}100$, 9 losses, 3 seeds), 0 \texttt{had\_nan}.
+    \item \textbf{Controlled label-noise sweep:} 462/462 completed (Adult \& CIFAR-10 Bin., clean + $20\%/40\%$ across $1\to 0$, sym., $0\to 1$, 11 losses, 3 seeds), 0 \texttt{had\_nan}.
+    \item \textbf{Optimizer invariance suite:} 144/144 completed (Adult \& CIFAR-10 Bin., AdamW/SGD+M/RMSProp, 8 losses, 3 seeds), 0 \texttt{had\_nan}.
+    \item \textbf{Extended de-confounded stress-test suites (Appendix~\ref{sec:supp-r2}):} 1,217/1,217 completed (126 calibration + Temperature Scaling, 350 5-seed imbalance + Logit Adjustment, 660 5-seed noisy-val/final-epoch noise with noisy-prior WBCE, and 81 AGCE/JAL hyperparameter-sensitivity runs), 0 \texttt{had\_nan}, 0 skipped non-finite batches.
+\end{itemize}
+
+\section{Complete Expanded Main Benchmark Results}
+\label{sec:supp-main}
+
+Tables~\ref{tab:supp_tabular}--\ref{tab:supp_text_tox} report complete 3-seed mean $\pm$ std test metrics (\texttt{Recall}, \texttt{F1}, validation-tuned \texttt{Opt-F1}, \texttt{ROC-AUC}, \texttt{PR-AUC}, 15-bin \texttt{ECE} with \texttt{AGL-Cal} in parentheses for AGL, and \texttt{Brier}) for every dataset, architecture, and loss in the main benchmark.
+
+\input{tables/table_supp_tabular.tex}
+\input{tables/table_supp_vision.tex}
+\input{tables/table_supp_text_sent.tex}
+\input{tables/table_supp_text_tox.tex}
+
+\section{Empirical Wall-Clock Runtime Parity}
+\label{sec:supp-runtime}
+
+Complementing Remark~1 of the main paper on $\mathcal{O}(1)$ loss overhead, Table~\ref{tab:supp_runtime} lists the 3-seed mean wall-clock time per run (seconds) across all 18 main tasks. Across all tasks, AGL averages \textbf{391.9\,s/run}, closely matching BCE (\textbf{403.3\,s/run}), Focal (\textbf{389.3\,s/run}), GCE (\textbf{387.4\,s/run}), AGCE (\textbf{387.0\,s/run}), JAL (\textbf{400.1\,s/run}), ASL (\textbf{401.9\,s/run}), and WBCE (\textbf{409.3\,s/run}). Minor variations reflect concurrent lab GPU contention rather than loss-function complexity.
+
+\input{tables/table_supp_runtime.tex}
+
+\section{Extended Controlled Ablation Tables and Figures}
+\label{sec:supp-abl}
+
+Figure~\ref{fig:supp_noise_adult} presents the controlled label-noise curves across all 11 losses on Adult (Tabular MLP), complementing the CIFAR-10 ResNet-18 curves in Fig.~4 of the main paper. Note that on tabular Adult, WBCE ($0.680$) and ASL ($0.668$) achieve higher raw \texttt{F1} at $40\%$ $1\to 0$ noise but collapse sharply under symmetric ($0.397$/$0.387$) and $0\to 1$ ($0.397$/$0.389$) noise, whereas AGL-0.01 maintains balanced stability ($0.613$ sym., $0.632$ $0\to 1$) and AGL-0.05 improves over BCE at $40\%$ $1\to 0$ noise ($0.577$ vs.\ $0.528$). Table~\ref{tab:supp_cal_cifar} provides the complete binary CIFAR-10 calibration $\epsilon$-sweep; Tables~\ref{tab:supp_imbalance}--\ref{tab:supp_optimizer} give the primary imbalance, noise (\texttt{F1}), and optimizer-invariance tables; Table~\ref{tab:supp_cal_tabular} expands the 7-point CDC Diabetes and Adult calibration sweeps with full 3-seed mean $\pm$ std; Tables~\ref{tab:supp_noise_ranking}--\ref{tab:supp_noise_optf1} report complete threshold-free \texttt{PR-AUC}/\texttt{ROC-AUC} and validation-tuned \texttt{Opt-F1} across all 11 losses and 7 noise settings; and Table~\ref{tab:supp_noise_mem} extracts peak-epoch versus final-epoch clean-validation \texttt{F1} directly from recorded training curves to isolate late-epoch memorization resistance without early-stopping protection.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_noise_sweep_adult.pdf}
+\caption{Controlled label-noise sweep across all 11 losses on Adult Income Tabular MLP (3 matched seeds, AdamW; clean test \texttt{F1} $\uparrow$). Complements Fig.~4 of the main paper.}
+\label{fig:supp_noise_adult}
+\end{figure*}
+
+\input{tables/table_supp_cal_cifar.tex}
+\input{tables/table_supp_imbalance.tex}
+\input{tables/table_supp_noise.tex}
+\input{tables/table_supp_optimizer.tex}
+\input{tables/table_supp_cal_tabular.tex}
+\input{tables/table_supp_noise_ranking.tex}
+\input{tables/table_supp_noise_optf1.tex}
+\input{tables/table_supp_noise_memorization.tex}
+
+\section{Archival Note on Submission 1 Legacy Benchmarks}
+\label{sec:supp-legacy}
+
+For full transparency and continuity with the original submission (\texttt{TNNLS-2026-P-47149}), the earlier 500-epoch small-scale benchmarks (binary MNIST 0/1, Fashion-MNIST T-shirt/Trouser, and Kaggle Titanic, evaluated using raw AGL with $\epsilon \in \{10^{-7}, 10^{-15}, 10^{-17}\}$) have been moved out of the main manuscript to keep the primary evaluation focused on large-scale multi-domain benchmarks and are permanently archived in the companion repository (\url{https://github.com/mahmudulhasanrabbidu/AGL}) at Git tag \texttt{tnnls-2026-p-47149-submitted}. All primary empirical claims and statistical tests in the revised manuscript rely exclusively on the new 3-seed, 9-dataset, 8-loss benchmark summarized in Appendices~\ref{sec:supp-main}--\ref{sec:supp-abl} and \ref{sec:supp-stats}.
+
+\section{Extended Two-Level Statistical Comparisons}
+\label{sec:supp-stats}
+
+Complementing Table~VI of the main paper, Table~\ref{tab:supp_n9_stats} reports: (Panel~A) complete Friedman mean ranks across all 8 losses at both the task level ($N=18$) and the strictly independent dataset level ($N=9$), including both raw AGL and closed-form \texttt{AGL-Cal} on \texttt{ECE}; and (Panel~B) paired Student's $t$-tests ($t, p_t$), non-parametric rank-biserial effect sizes ($r_{\mathrm{rb}} \in [-1, 1]$), and non-parametric Bayesian Signed-Rank posterior probabilities ($P_{\mathrm{AGL}} / P_{\mathrm{ROPE}} / P_{\mathrm{Base}}$ with $\mathrm{ROPE} = \pm 0.005$, Benavoli \textit{et al.}, \textit{JMLR} 2017). The non-parametric Bayesian Signed-Rank results resolve the heavy-tailed outlier variance inflation observed in parametric JZS $\mathrm{BF}_{10}$ under uniform $9/0/0$ and $8/0/1$ wins against AGCE and JAL while independently confirming $95\%$--$100\%$ posterior probability of practical equivalence with BCE across clean main tasks.
+
+\input{tables/table_supp_n9_stats.tex}
+
+\section{Extended De-Confounded Stress Tests (1,217 Runs)}
+\label{sec:supp-r2}
+
+To validate our claims under stricter controls without altering any of the 1,470 primary runs, we executed four additional matched-seed suites totaling 1,217 runs (zero \texttt{NaN}s, zero skipped batches; scripts and raw JSON logs archived under \texttt{results/r2\_followup/}):
+\begin{enumerate}
+    \item \textbf{Calibration vs.\ Validation Temperature Scaling and BCE Shifted Thresholds (Table~\ref{tab:supp_r2_cal_ts}, Fig.~\ref{fig:supp_r2_cal_ts}):} Across 126 runs (3 datasets $\times$ 14 configs $\times$ 3 seeds), we evaluate raw \texttt{ECE}, exact closed-form inverses (\texttt{CF}) for all six invertible losses (\texttt{AGL}, $\Lbceeps$, \texttt{WBCE}, \texttt{Logit Adj.}, \texttt{GCE}, \texttt{Label Smooth.}), 1-parameter validation Temperature Scaling (\texttt{TS}, fitted via golden-section NLL minimization on validation logits), and post-hoc threshold-shifted BCE ($\tau = 0.5 - \epsilon$). On CDC Diabetes and Adult, zero-parameter \texttt{AGL-Cal} consistently outperforms shifted-model \texttt{TS} ($2.1\times$--$4.8\times$ lower \texttt{ECE} at $\epsilon \in \{0.05, 0.10\}$; $1.02\times$--$2.26\times$ at $\epsilon \in \{0.01, 0.03\}$) because multiplicative logit scaling cannot undo an additive probability shift, matching unshifted \texttt{BCE+TS} ($0.0054$ CDC, $0.0222$ Adult) without validation fitting; conversely, on overconfident CIFAR-10 ResNet-18, \texttt{TS} (\texttt{BCE+TS} $0.0167$; \texttt{AGL+TS} $0.0344$--$0.0438$, $T^*\!\approx\!2.3$--$2.5$) reduces architectural overconfidence further than linear \texttt{AGL-Cal} ($0.0682$--$0.0812$).
+    \item \textbf{5-Seed Imbalance Sweep With Logit Adjustment (Table~\ref{tab:supp_r2_imbalance_la}):} Across 350 runs (5 CRN seeds \texttt{42, 123, 456, 789, 1024}), Logit Adjustment ($\tau=1.0$) and ASL lead $1{:}25$--$1{:}100$ CIFAR-10 \texttt{PR-AUC} and \texttt{Opt-F1}, whereas AGL stays competitive through $1{:}10$ and leads Adult $1{:}1$/$1{:}10$ \texttt{Opt-F1}. Note that under train-only subsampling with unmodified test splits, closed-form inverses recover the subsampled training posterior rather than the unshifted test prior.
+    \item \textbf{De-Confounded 5-Seed Label-Noise Suite With Noisy-Prior WBCE (Table~\ref{tab:supp_r2_noise_5seed}, Fig.~\ref{fig:supp_r2_noise_traj}):} Across 660 runs (5 seeds, 11 losses, WBCE weights computed strictly from observed noisy training labels without a $\max(1,\cdot)$ floor), we evaluate \emph{final-epoch} (zero early stopping) and \emph{noisy-validation} checkpoints alongside \texttt{BCE@0.45}. Without early stopping, \texttt{AGL-0.05} beats BCE on 5/5 seeds in fixed-threshold \texttt{F1} across CIFAR-10 and Adult $20\%/40\%$ $1\to 0$ noise and on 5/5 seeds in Adult final-epoch \texttt{PR-AUC} (achieving \#1 final-epoch Adult $40\%$ $1\to 0$ \texttt{PR-AUC} $0.743$ vs.\ BCE $0.723$), while CIFAR-10 final-epoch \texttt{PR-AUC} wins on 5/5 seeds at $20\%$ and 3/5 at $40\%$ ($0.894$ vs.\ $0.889$; noisy-val CIFAR-10 $40\%$ \texttt{PR-AUC} ranks \#1 at $0.900$ vs.\ $0.886$, 5/5 seeds vs.\ BCE).
+    \item \textbf{AGCE/JAL Hyperparameter Sensitivity Grid (Table~\ref{tab:supp_r2_collapse_tuning}):} Across 81 runs (3 seeds $\times$ 9 configs $\times$ 3 collapse tasks), AGCE collapses on all 5 tested configs on both CivilComments BiLSTM and DistilBERT (30/30 runs) and fails clean convergence on 4/5 CIFAR-10 $40\%$ $1\to 0$ configs (3/5 at 0/3 seeds plus partial collapse at $a\!=\!0.5, q\!=\!0.5$ where 1/3 seed converged at \texttt{F1}$=0.278$, i.e., 11/15 runs collapsed; only $a\!=\!0.1, q\!=\!0.5$ reached 3/3). On CivilComments, JAL collapses across 3/4 tested configs ($a\!=\!2.0$, 18/18 runs) and recovers at $a\!=\!1.0$ (3/3 on both architectures; on CIFAR-10, JAL also converges 3/3 at default $a\!=\!2.0$ and $a\!=\!1.0$, 2/3 at $\alpha\!=\!5$, 0/3 at $\beta\!=\!0.1$), yet even at $a\!=\!1.0$ trails untuned AGL on every CivilComments metric and all CIFAR-10 discrimination metrics.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_r2_noise_trajectories.pdf}
+\caption{Epoch-by-epoch clean-test memorization trajectories (5 matched seeds, mean $\pm$ std band; zero early stopping) under $40\%$ label noise with noisy-prior WBCE: \textbf{(a)} CIFAR-10 $40\%$ $1\to 0$ test \texttt{F1}, \textbf{(b)} Adult $40\%$ $1\to 0$ test \texttt{PR-AUC} (where \texttt{AGL-0.05} stays clearly above every baseline from epoch~16 to epoch~40 across all 11 losses), and \textbf{(c)} CIFAR-10 $40\%$ symmetric test \texttt{F1}.}
+\label{fig:supp_r2_noise_traj}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_r2_cal_ts_compare.pdf}
+\caption{Raw \texttt{ECE} vs.\ exact zero-parameter closed-form inversion (\texttt{CF}) vs.\ 1-parameter validation Temperature Scaling (\texttt{TS}) across 3 matched seeds on \textbf{(a)} CDC Diabetes, \textbf{(b)} Adult, and \textbf{(c)} Binary CIFAR-10. Closed-form \texttt{AGL-Cal} outperforms shifted-model \texttt{TS} across non-trivial tabular shifts ($\epsilon \ge 0.03$, matching unshifted \texttt{BCE+TS} at $0.0054$ CDC and $0.0222$ Adult without validation fitting), while \texttt{TS} dominates overconfident visual logits on CIFAR-10 (\texttt{BCE+TS} $0.0167$).}
+\label{fig:supp_r2_cal_ts}
+\end{figure*}
+
+\input{tables/table_supp_r2_cal_ts.tex}
+\input{tables/table_supp_r2_imbalance_la.tex}
+\input{tables/table_supp_r2_noise_5seed.tex}
+\input{tables/table_supp_r2_collapse_tuning.tex}
+
+\end{document}

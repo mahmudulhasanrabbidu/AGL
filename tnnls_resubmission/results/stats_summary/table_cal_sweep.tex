@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Verification of Theorem~\ref{thm:bayes} Across Asymmetry Margins $\epsilon$ (3 Matched Seeds, AdamW): Raw vs.\ Closed-Form De-Biased (\texttt{Cal}) Probability Calibration on CDC Diabetes (253.7k, 13.9\% Pos.) and Adult (48.8k, 23.9\% Pos.). Closed-Form Recovery Uses $\clip(\yhat-\epsilon,0,1)$ for AGL and $\clip((\yhat+\epsilon)/(1+2\epsilon),0,1)$ for $\Lbceeps$.}
+\label{tab:cal_sweep}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{l|cccc|cccc}
+\toprule
+& \multicolumn{4}{c|}{\textbf{CDC Diabetes (253.7k, 13.9\% Pos.)}} & \multicolumn{4}{c}{\textbf{Adult (48.8k, 23.9\% Pos.)}} \\
+\textbf{Loss / Margin} & \textbf{Rec.\ $\uparrow$} & \textbf{F1 $\uparrow$} & \textbf{ECE $\to$ Cal $\downarrow$} & \textbf{Brier $\to$ Cal $\downarrow$} & \textbf{Rec.\ $\uparrow$} & \textbf{F1 $\uparrow$} & \textbf{ECE $\to$ Cal $\downarrow$} & \textbf{Brier $\to$ Cal $\downarrow$} \\
+\midrule
+BCE (ref.) & 0.168 & 0.259 & 0.0061 & 0.0972 & 0.647 & 0.681 & 0.0214 & 0.1017 \\
+Focal ($\gamma\!=\!2$) & 0.150 & 0.236 & 0.1470 & 0.1216 & 0.637 & 0.678 & 0.1002 & 0.1153 \\
+ASL & 0.825 & 0.437 & 0.3169 & 0.2008 & 0.916 & 0.639 & 0.2100 & 0.1575 \\
+Label Smooth. & 0.161 & 0.250 & 0.0358 & 0.0984 & 0.630 & 0.676 & 0.0392 & 0.1028 \\
+\midrule
+$\Lbceeps$ ($\epsilon\!=\!0.05$) & 0.189 & 0.282 & 0.0305$\to$\textbf{0.0182} & 0.0982$\to$0.0976 & 0.642 & 0.678 & 0.0362$\to$\textbf{0.0333} & 0.1032$\to$0.1026 \\
+$\Lbceeps$ ($\epsilon\!=\!0.10$) & 0.184 & 0.274 & 0.0430$\to$\textbf{0.0346} & 0.0999$\to$0.0992 & 0.631 & 0.673 & 0.0434$\to$\textbf{0.0423} & 0.1050$\to$0.1046 \\
+\midrule
+AGL ($\epsilon\!=\!10^{-7}$) & 0.174 & 0.265 & 0.0061$\to$0.0061 & 0.0972$\to$0.0972 & 0.633 & 0.675 & 0.0213$\to$0.0213 & 0.1015$\to$0.1015 \\
+AGL ($\epsilon\!=\!10^{-3}$) & 0.182 & 0.273 & 0.0057$\to$0.0060 & 0.0972$\to$0.0972 & 0.626 & 0.671 & 0.0231$\to$0.0232 & 0.1026$\to$0.1026 \\
+AGL ($\epsilon\!=\!0.01$) & 0.175 & 0.267 & 0.0098$\to$\textbf{0.0052} & 0.0972$\to$0.0971 & 0.635 & 0.676 & 0.0202$\to$\textbf{0.0194} & 0.1020$\to$0.1018 \\
+AGL ($\epsilon\!=\!0.03$) & 0.216 & 0.307 & 0.0290$\to$\textbf{0.0056} & 0.0980$\to$0.0971 & 0.659 & 0.683 & 0.0296$\to$\textbf{0.0189} & 0.1026$\to$0.1016 \\
+AGL ($\epsilon\!=\!0.05$) & 0.243 & 0.330 & 0.0467$\to$\textbf{0.0071} & 0.0995$\to$0.0971 & 0.676 & 0.685 & 0.0455$\to$\textbf{0.0178} & 0.1041$\to$0.1014 \\
+AGL ($\epsilon\!=\!0.10$) & 0.312 & 0.381 & 0.0812$\to$\textbf{0.0058} & 0.1051$\to$0.0970 & 0.706 & 0.686 & 0.0688$\to$\textbf{0.0204} & 0.1087$\to$0.1020 \\
+\bottomrule
+\end{tabular}
+\end{table*}

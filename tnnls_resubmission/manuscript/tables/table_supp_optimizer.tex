@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Optimizer-Invariance Verification (Test \texttt{F1} $\uparrow$, 3-Seed Mean $\pm$ Std) Across AdamW, SGD+Momentum, and RMSProp.}
+\label{tab:supp_optimizer}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Dataset} & \textbf{Opt.} & \textbf{BCE} & \textbf{WBCE} & \textbf{Focal} & \textbf{GCE} & \textbf{ASL} & \textbf{AGCE} & \textbf{JAL} & \textbf{AGL} \\
+\midrule
+Adult & AdamW & \textbf{0.681$\pm$0.003} & 0.676$\pm$0.001 & 0.678$\pm$0.008 & 0.676$\pm$0.003 & 0.639$\pm$0.005 & 0.674$\pm$0.002 & 0.675$\pm$0.004 & 0.676$\pm$0.003 \\
+ & SGD+M & \textbf{0.681$\pm$0.003} & 0.675$\pm$0.001 & 0.676$\pm$0.004 & 0.676$\pm$0.006 & 0.633$\pm$0.003 & 0.666$\pm$0.005 & 0.676$\pm$0.001 & 0.678$\pm$0.005 \\
+ & RMSProp & \textbf{0.677$\pm$0.007} & \textbf{0.677$\pm$0.003} & 0.674$\pm$0.011 & \textbf{0.677$\pm$0.001} & 0.638$\pm$0.003 & 0.674$\pm$0.002 & 0.675$\pm$0.004 & \textbf{0.677$\pm$0.006} \\
+\midrule
+CIFAR-10 Bin. & AdamW & 0.876$\pm$0.004 & 0.876$\pm$0.004 & \textbf{0.879$\pm$0.005} & 0.861$\pm$0.008 & 0.861$\pm$0.003 & 0.765$\pm$0.041 & 0.853$\pm$0.011 & 0.875$\pm$0.003 \\
+ & SGD+M & 0.792$\pm$0.008 & 0.792$\pm$0.008 & 0.765$\pm$0.009 & 0.797$\pm$0.006 & 0.756$\pm$0.004 & 0.474$\pm$0.413 & \textbf{0.801$\pm$0.014} & 0.795$\pm$0.006 \\
+ & RMSProp & 0.871$\pm$0.002 & 0.871$\pm$0.002 & \textbf{0.877$\pm$0.005} & 0.860$\pm$0.002 & 0.853$\pm$0.007 & 0.696$\pm$0.010 & 0.852$\pm$0.008 & 0.876$\pm$0.010 \\
+\bottomrule
+\end{tabular}
+\end{table*}
