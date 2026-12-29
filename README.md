@@ -12,12 +12,19 @@ Official code, raw experimental logs (**2,687** matched-seed GPU runs, zero `NaN
 
 The domain-safe $C^1$ tangent-extended Asymmetric Generalized Logarithmic (AGL) loss is parameterized by an asymmetry margin $\epsilon \in (0, 0.5)$ with default tangent floor $\delta = \max(0.1\epsilon, 10^{-6})$ and knot $p_0 = \epsilon + \delta$:
 
-$$\mathcal{L}_{\mathrm{AGL}}(y, \hat{y}; \epsilon, \delta) = \begin{cases} -\log(\hat{y} - \epsilon), & y = 1,\ \hat{y} \ge p_0, \\ -\log\delta - \dfrac{\hat{y} - p_0}{\delta}, & y = 1,\ \hat{y} < p_0, \\ -\log(1 - \hat{y} + \epsilon), & y = 0,\ \hat{y} \in [0, 1]. \end{cases}$$
+$$
+\mathcal{L}_{\mathrm{AGL}}(y, \hat{y}; \epsilon, \delta) =
+\begin{cases}
+-\log(\hat{y} - \epsilon), & y = 1,\ \hat{y} \ge p_0, \\
+-\log\delta - \frac{\hat{y} - p_0}{\delta}, & y = 1,\ \hat{y} < p_0, \\
+-\log(1 - \hat{y} + \epsilon), & y = 0,\ \hat{y} \in [0, 1].
+\end{cases}
+$$
 
 AGL jointly unifies three theoretical properties controlled by $\epsilon$:
 1. **Bounded redescending negative-label logit gradient:** capped at $-\log\epsilon$ with $\partial\mathcal{L}_{\mathrm{AGL}}(0,\sigma(z))/\partial z \sim e^{-z}/\epsilon \to 0$ as $z \to +\infty$, damping confident $1\to 0$ false-negative label-noise outliers.
 2. **Uniform additive recall-favoring shift:** exact piecewise Bayes minimizer $\hat{y}^*(\eta) = \min(\eta + \epsilon, 1)$ on $[\delta, 1]$, shifting the $\tau=0.5$ decision boundary uniformly to $\eta \ge 0.5 - \epsilon$.
-3. **Zero-parameter closed-form calibration recovery (`AGL-Cal`):** $\hat{\eta}_{\mathrm{cal}} = \operatorname{clip}(\hat{y} - \epsilon, 0, 1)$ recovers $\eta$ identically on $[\delta, 1 - \epsilon]$ without validation fitting or retraining.
+3. **Zero-parameter closed-form calibration recovery (`AGL-Cal`):** $\hat{\eta}_{\mathrm{cal}} = \mathrm{clip}(\hat{y} - \epsilon, 0, 1)$ recovers $\eta$ identically on $[\delta, 1 - \epsilon]$ without validation fitting or retraining.
 
 ---
 
