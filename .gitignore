@@ -1,0 +1,61 @@
+# LaTeX build & editor artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+
+# Compiled manuscript PDFs (keep Figures/*.pdf tracked)
+Optimizing_Binary_Classification_Draft_Transaction/main.pdf
+Optimizing_Binary_Classification_Draft_Transaction/Supplementary_Material.pdf
+tnnls_resubmission/manuscript/*.pdf
+
+# Private review correspondence & local archival packages (never commit to public repo)
+Review Comments.pdf
+review.pdf
+Submission Readiness Audit.pdf
+TNNLS_Submission_Review_and_Analysis.pdf
+Response_to_Reviewers.tex
+Response_to_Reviewers.pdf
+AGL_TNNLS_Supervisor_Package/
+private_local_archive/
+
+# Datasets & Model Checkpoints (never commit GB-scale caches or weights)
+tnnls_resubmission/experiments/data_cache/
+tnnls_resubmission/experiments/checkpoints/
+tnnls_resubmission/results/smoke_test/
+tnnls_resubmission/from_dept_pc/
+tnnls_resubmission/run_r2_followup_result/
+tnnls_resubmission.zip
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
+.idea/

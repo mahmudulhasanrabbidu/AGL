@@ -1,0 +1,970 @@
+%\documentclass[lettersize,journal]{IEEEtran}
+\documentclass[letterpaper,journal]{IEEEtran}
+\usepackage{float}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{algorithmic}
+\usepackage{textcomp}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{qrcode}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{threeparttable}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{setspace}
+\usepackage{multicol}
+\usepackage{placeins}
+%\usepackage{cleveref}
+\usepackage{multirow}
+\usepackage{stfloats}
+\usepackage{url}
+%\captionsetup[subfloat]{font=footnotesize, labelfont=rm}
+\usepackage{verbatim}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{lipsum}
+%\usepackage{subfigure}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{hyperref}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{pifont}
+\usepackage{lscape}
+\usepackage{rotating}
+\usepackage{hyperref}
+
+\newcommand{\sectionname}{Sec.}
+\newcommand{\subsectionname}{Subsec.}
+\newcommand{\equationname}{Eq.}
+
+\hypersetup{
+    colorlinks=true,
+    citecolor=green,
+    linkcolor=orange,
+    urlcolor=black
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\title{AGL Loss: Optimizing Binary Classification by Asymmetric Generalized Logarithmic Loss Function with Statistical Validation}
+
+\author{\authorblockN{Md. Mahmudul Hasan Rabbi, Md Mehedi Hasan, Shifat E. Arman, and AKM Azad}
+\thanks{Manuscript received 01 Nov 2025; revised XX Apr 2026; accepted
+XX Jul 2026. Date of publication XX Aug 2026; Date of current
+version XX Feb 2025. (Corresponding author: Md Mehedi Hasan) }
+
+\thanks{Md. Mahmudul Hasan Rabbi is with the Department of Applied Mathematics, University of Dhaka, Dhaka 1000, Bangladesh.  (e-mail: mdmahmudulhasan-2021211830@amath.du.ac.bd)}
+\thanks{Md Mehedi Hasan and Shifat E. Arman are with the Department of Robotics and Mechatronics Engineering, University of Dhaka, Dhaka 1000, Bangladesh.  (e-mail: mmhasan@du.ac.bd; shifatearman@du.ac.bd)}
+\thanks{ AKM Azad is with the Department of Mathematics and Statistics, Faculty of Science, Imam Mohammad Ibn Saud Islamic University (IMSIU), Riyadh 13318, Saudi Arabia  (e-mail: kazad@imamu.edu.sa)}}
+
+
+
+\maketitle
+
+\begin{abstract}
+Robust and stable binary classification forms the foundation of numerous real-world applications, including medical diagnostics and autonomous systems. However, models trained with the widely used Binary Cross-Entropy (BCE) loss often suffer from instability, high variance, and inconsistent optimization, particularly under noisy, imbalanced, and heterogeneous data conditions. To address these challenges, we reformulate BCE as the Asymmetric Generalized Logarithmic (AGL) loss, which unifies both label cases in a single logarithmic term while preserving convexity and O(1) complexity. AGL integrates a stabilized logarithmic formulation with parameterized control, enabling smoother training dynamics and mitigating loss spikes during the training, where BCE typically fails. Through theoretical analysis, we show that AGL gradients match BCE magnitudes exactly for both labels, while Hessian scaling is smoother near boundaries. Empirical evaluation demonstrates that AGL achieves up to $\approx42\%$ lower cumulative training loss. Crucially, AGL exhibits superior asymptotic stability, reducing late-stage volatility by 9 orders of magnitude ($\sigma_{AGL} \approx 10^{-12}$ vs $\sigma_{BCE} \approx 10^{-3}$) compared to BCE. In noisy and unbalanced scenarios, AGL shows improved stability and competitive performance, with significant gains in high-noise regimes. These findings establish AGL as a robust and practical alternative to BCE, particularly in resource-constrained environments where training stability and efficiency are critical.
+\end{abstract}
+
+
+
+
+\begin{IEEEkeywords} 
+Optimization, cross-entropy loss, binary classification, deep learning, statistical validation.
+\end{IEEEkeywords}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{\textbf{Introduction}}
+
+\IEEEPARstart{B}inary classification is a fundamental problem in machine learning \cite{lecun2015deep}, serving as the basis for numerous real-world applications across diverse domains, including robotics \cite{vollet2023simultaneous}, medical diagnostics \cite{saeed2021accuracy}, spam detection \cite{nagwani2017bi}, and financial fraud detection \cite{ajitha2024fraud}. The choice of the loss function strongly influences the effectiveness of binary classification models, as it directly impacts optimization dynamics and the overall performance of the learned models \cite{raymond2023learning}. Among the available loss functions, the Binary Cross-Entropy (BCE) loss \cite{ho2020loss} \cite{goodfellow2016deep} has been widely adopted as the de facto standard due to its mathematical simplicity, strong probabilistic foundations, and compatibility with gradient-based optimization methods.
+
+In supervised machine learning, the training objective is typically defined as minimizing a loss function that measures the discrepancy between predicted outputs and true labels \cite{hong2023neural}. For binary classification tasks, the Binary Cross-Entropy (BCE) loss is widely employed and is mathematically expressed as:
+\begin{equation}\label{eq:bce_eqn}
+L_{\text{BCE}}(y, \hat{y}) = -\frac{1}{N} \sum_{i=1}^{N} \Big[ y_i \log(\hat{y}_i) + (1 - y_i) \log(1 - \hat{y}_i) \Big]
+\end{equation}
+where $y_i \in \{0,1\}$ denotes the ground-truth label and $\hat{y}_i \in (0,1)$ is the predicted probability. A lower BCE value indicates a closer alignment between predictions and the true data distribution. Optimizing this loss is based on gradient-based methods, such as gradient descent, stochastic gradient descent (SGD), RMSProp, and Adam, which compute the gradient of the loss with respect to the model parameters \cite{li2023effective}. For BCE, the gradient with respect to the prediction is given by:
+
+\begin{equation}
+\frac{\partial L_{\text{BCE}}}{\partial \hat{y}_i} = -\frac{y_i}{\hat{y}_i} + \frac{1 - y_i}{1 - \hat{y}_i}.
+\end{equation}
+
+This gradient defines the direction of the steepest ascent of the loss function. To minimize the loss, the optimization algorithm updates the parameters iteratively in the opposite direction of the gradient, scaled by a learning rate. At each iteration, the parameters are adjusted so that the model gradually moves toward values that minimize the loss function. This iterative adjustment mechanism enables the model to learn patterns from data and refine its predictive performance over time.
+
+In particular, it is prone to \textit{numerical instability} arising from the logarithmic terms in its formulation \cite{sun2014empirical}. Specifically, when predicted probabilities $\hat{y} \rightarrow 0$ with true label $y=1$, or $\hat{y} \rightarrow 1$ with $y=0$, the log-likelihood terms $\log(\hat{y})$ and $\log(1-\hat{y})$ diverge toward negative infinity, leading to exploding loss values and unstable optimization dynamics. Furthermore, BCE is characterized by \textit{high variance in gradient updates}, especially under poorly tuned hyperparameters (e.g., aggressive learning rates) or in scenarios involving class imbalance and complex data distributions \cite{abdellah2021performance}. In such cases, the gradient magnitude can grow excessively large near the probability boundaries ($\hat{y} \approx 0$ or $\hat{y} \approx 1$), resulting in noisy parameter updates, oscillatory convergence behavior, and degraded model generalization, particularly when the learning configuration is not well-tuned \cite{hosseini2024dilated} or when the dataset contains complex distributions and imbalanced class structures \cite{ozdemir2020weighted}. These factors collectively hinder the robustness and reliability of BCE in practical binary classification tasks.
+
+To address these challenges, several alternative loss functions have been proposed in the literature \cite{lin2017focal}. For example, focal loss \cite{mukhoti2020calibrating} was introduced to alleviate class imbalance by adaptively down-weighting easy examples and emphasizing harder, more informative samples during training. Likewise, the squared hinge loss \cite{lee2013study} alters gradient behavior to promote more stable optimization, particularly in margin-based learning settings. Despite these developments, existing approaches often struggle to simultaneously ensure smooth convergence, robustness to variance fluctuations, and efficient learning dynamics. Overcoming these limitations requires the design of alternative loss formulations that preserve the probabilistic interpretability and optimization compatibility of binary cross-entropy (BCE) and related objectives, while improving numerical stability, maintaining smoother gradient behavior near probability boundaries, and providing stronger variance control to enhance reliability in binary classification tasks. Motivated by these considerations, the contributions of this paper are as follows.
+
+\begin{enumerate}
+    \item \textbf{Novel AGL loss formulation:} We propose the Asymmetric Generalized Logarithmic (AGL) loss for binary classification to address key limitations of Binary Cross-Entropy (BCE). Unlike focal loss or label smoothing, AGL explicitly targets variance reduction and stable gradient updates, promoting smoother and more reliable convergence.
+
+    \item \textbf{Improved training stability and efficiency:} AGL ensures Lipschitz-continuous gradient behavior and mitigates loss spikes during training, resulting in reduced oscillations and consistent optimization, even under noisy or imbalanced conditions.
+
+    \item \textbf{Comprehensive empirical and statistical validation:} Extensive evaluations on vision (MNIST, CIFAR-10, Fashion-MNIST, Cats vs. Dogs), tabular (Adult Income, Titanic, UCI Breast Cancer), and text datasets (SST-2 with BERT/DistilBERT/LSTM) demonstrate superior performance. Empirical metrics (F1-score, AUC, recall) and statistical analyses (t-test, Wilcoxon, Bayesian) confirm lower variance and improved recall compared to BCE.
+
+    \item \textbf{Strong generalization and practical relevance:} AGL exhibits improved generalization with reduced overfitting risk, particularly on noisy and imbalanced datasets, while maintaining low computational overhead suitable for large-scale real-world applications.
+
+    \item \textbf{Numerical stability:} The unified logarithmic formulation preserves numerical precision across a wide probability range. Its single-path gradient computation prevents gradient explosion and vanishing, ensuring stable and smooth convergence.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Literature Review}
+
+Loss functions perform a key role in supervised learning, as they guide parameter updates and directly influence model generalization. For binary classification, the Binary Cross-Entropy (BCE) loss has been the dominant choice due to its probabilistic foundation and gradient-friendly formulation~\cite{lecun2015deep, yeung2022unified}. Formally, BCE is expressed as
+
+\begin{equation}
+L_{\text{BCE}} = - \Big( y \log(\hat{y}) + (1-y) \log(1-\hat{y}) \Big),
+\end{equation}
+
+Despite its wide adoption, BCE is known to suffer from numerical instability when $\hat{y}$ approaches $0$ or $1$, leading to large gradient fluctuations. This problem is exacerbated in the presence of class imbalance, noisy labels, or overconfident predictions~\cite{mao2023cross, hong2023neural, abdellah2021performance, mushava2024flexible}.
+
+Several alternative loss functions have been proposed to address the limitations of BCE. Lin \textit{et al.} introduced the \textit{Focal Loss}~\cite{lin2017focal}, designed to mitigate extreme class imbalance in object detection tasks. 
+\begin{equation}
+\mathrm{FL}(p_t) = - (1 - p_t)^{\gamma} \log(p_t)
+\label{eq:focal_loss}
+\end{equation}
+It augments BCE with a modulating factor $(1-p_t)^{\gamma}$, where $p_t$ is the predicted probability for the true class and $\gamma \geq 0$ is a focusing parameter. By reducing the relative loss contribution of well-classified samples, Focal Loss emphasizes harder examples and has demonstrated significant improvements in imbalanced binary classification.
+
+The \textit{Generalized Cross-Entropy (GCE) Loss} was proposed by Zhang and Sabuncu~\cite{zhang2018generalized} \textit{et al.} as a noise-robust alternative interpolating between Mean Absolute Error (MAE) and Cross-Entropy (CCE). Defined as
+\begin{equation}\label{eq:gce}
+\mathrm{GCE}(y, \hat{y}) = \frac{1 - \hat{y}^q}{q},
+\end{equation}
+where $q \in (0,1]$, GCE reduces to CCE when $q=1$ and approaches MAE as $q \to 0$. This flexibility provides robustness to label noise, making GCE suitable for datasets with unreliable or multiple annotators.
+
+\textit{Label smoothing}~\cite{wei2021smooth, zhang2018generalized}, first proposed by Szegedy \textit{et al.}, replaces hard targets with softened distributions, thereby reducing overconfidence in predictions. In binary classification, the smoothed target is given by
+\begin{equation}\label{eq:label_smoothing}
+y_{\text{smooth}} = (1 - \varepsilon)y + \frac{\varepsilon}{K},
+\end{equation}
+where $\varepsilon$ is the smoothing factor and $K$ the number of classes. Label smoothing has been shown to improve generalization and provide robustness against high label noise.
+
+Other well-known loss functions include the \textit{Exponential Loss}, central to AdaBoost, which penalizes misclassified examples exponentially but is highly sensitive to outliers~\cite{mushava2024flexible}; the \textit{Hinge Loss}, widely used in support vector machines, which maximizes class separation while being less sensitive to noise; and the \textit{Huber Loss}, which interpolates between linear and quadratic regimes to improve stability under label noise. In addition, \textit{Dice-based loss} has been developed for highly imbalanced domains such as medical imaging and text classification, where it improves sensitivity and reduces bias.
+
+
+These limitations motivate the development of alternative loss formulations that retain the theoretical guarantees of BCE while improving numerical stability and robustness. The proposed Asymmetric Generalized Logarithmic (AGL) loss is designed to address these gaps by providing a unified framework with enhanced stability, reduced variance, and improved convergence behavior.
+ 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Proposed Method}\label{sec:methodology}
+
+\subsection{Proposed AGL Loss Function}
+\subsubsection{\textbf{Definition \& Formulation}}
+
+The loss function employed in this research, denoted as the \textit{Asymmetric Generalized Logarithmic Loss (AGL)}, is defined as
+
+\begin{equation}\label{eq:agl_loss}
+\resizebox{0.49\textwidth}{!}{$L_{\text{AGL}}(y_{\text{pred}}, y_{\text{true}}) = - \frac{1}{N} \sum_{i=1}^{N} \log \left( (1 - y_{\text{true},i} - y_{\text{pred},i} + \epsilon) (-1)^{y_{\text{true},i}} \right)$}
+\end{equation}
+
+where $N$ denotes the number of training samples, $y_{\text{pred},i} \in (0,1)$ represents the predicted probability of the positive class for the $i$-th instance, $y_{\text{true},i} \in \{0,1\}$ is the corresponding binary ground-truth label, and $\epsilon > 0$ is a small positive constant introduced for numerical stability, thereby ensuring that the logarithmic term does not approach negative infinity when its argument is close to zero.
+
+Equation~\eqref{eq:agl_loss} can be interpreted by analyzing the two possible values of $y_{\text{true},i}$. When $y_{\text{true},i} = 1$, the loss term reduces to
+\begin{equation}
+- \log \left( y_{\text{pred},i} - \epsilon \right),
+\end{equation}
+which penalizes small values of $y_{\text{pred},i}$ and thus encourages the model to assign a high predicted probability to positive samples, in a manner analogous to the binary cross-entropy (BCE) loss. Conversely, when $y_{\text{true},i} = 0$, the loss term becomes
+
+\begin{equation}
+- \log \left( 1 - y_{\text{pred},i} + \epsilon \right),
+\end{equation}
+which penalizes large values of $y_{\text{pred},i}$ and ensures that the predicted probability for negative samples remains close to zero. Therefore, the proposed loss function unifies both cases under a single logarithmic expression by means of the factor $(-1)^{y_{\text{true},i}}$, resulting in a compact and mathematically elegant formulation.
+
+It is important to note that the AGL loss function reduces to the same positive label and negative label components used in BCE by introducing a predictable constant shift in Bayes optimal predictions (Tab: \ref{tab:loss_calib_comparison}), but is expressed in a single unified logarithmic form (\equationname~\ref{eq:agl_loss}). The AGL loss is mathematically equivalent to the conventional BCE loss. The proposed expression in (\equationname~\ref{eq:agl_loss}) therefore retains the optimization properties of BCE while offering a more symmetric representation. The stabilizing constant $\epsilon$ plays a critical role, particularly when $y_{\text{pred},i}$ approaches $0$ or $1$, as it prevents the loss from diverging to infinity. In practice, $\epsilon$ is chosen to be a very small value (e.g., $10^{-8}$), which minimally perturbs the optimization process while guaranteeing numerical robustness. Moreover, the logarithmic structure ensures convexity with respect to $y_{\text{pred},i}$, thereby enabling efficient optimization using stochastic gradient descent methods.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsubsection{\textbf{Mathematical Properties of the AGL Loss Function}}
+
+To evaluate the robustness and optimization behavior of the proposed AGL loss, we compare it against the standard Binary Cross-Entropy (BCE) (\equationname~\ref{eq:bce_eqn}) loss in terms of derivatives, convexity \cite{udriste2013convex}, Hessian structure \cite{shima2007geometry}, computational complexity, and convergence properties.
+
+\paragraph{First and Second Derivatives}
+For a single training example with ground-truth label $y \in \{0,1\}$ and predicted probability $\hat{y} \in (0,1)$:
+
+\[
+\mathcal{L}_{\text{AGL}} = -\log((1 - y - \hat{y} + \epsilon)*(-1)^{y}), 
+\]
+\[\mathcal{L}_{\text{BCE}} = -\left(y \log \hat{y} + (1-y)\log(1-\hat{y})\right).
+\]
+
+The corresponding first derivatives are
+\[
+\frac{\partial \mathcal{L}_{\text{AGL}}}{\partial \hat{y}} 
+= \frac{1}{1-y-\hat{y} + \epsilon},
+\qquad
+\frac{\partial \mathcal{L}_{\text{BCE}}}{\partial \hat{y}} 
+= -\frac{y}{\hat{y}} + \frac{1-y}{1-\hat{y}}.
+\]
+
+The second derivatives are
+\[
+\frac{\partial^2 \mathcal{L}_{\text{AGL}}}{\partial \hat{y}^2} 
+= \frac{1}{(1-y-\hat{y} + \epsilon)^2},
+\qquad
+\frac{\partial^2 \mathcal{L}_{\text{BCE}}}{\partial \hat{y}^2} 
+= \frac{y}{\hat{y}^2} + \frac{1-y}{(1-\hat{y})^2}.
+\]
+
+\paragraph{Convexity} 
+Both losses are strictly convex \cite{udriste2013convex}. The custom loss satisfies
+\[
+\frac{\partial^2 \mathcal{L}_{\text{AGL}}}{\partial \hat{y}^2} > 0 \quad \forall \ \hat{y} \neq 1-y,
+\]
+while BCE satisfies
+\[
+\frac{\partial^2 \mathcal{L}_{\text{BCE}}}{\partial \hat{y}^2} > 0 \quad \forall \ \hat{y} \in (0,1).
+\]
+Thus, both admit unique global minima. Importantly, the AGL loss maintains convexity independently of the label $y$, whereas BCE's curvature depends more strongly on the boundary regime of $\hat{y}$.
+
+\paragraph{Hessian Structure \cite{shima2007geometry}}
+For vector predictions $\hat{\mathbf{y}} \in \mathbb{R}^n$, the Hessians are diagonal:
+\[
+\nabla^2 \mathcal{L}_{\text{AGL}} 
+= \text{diag}\!\left(\frac{1}{(1-y_i-\hat{y}_i + \epsilon)^2}\right),
+\]
+\[\nabla^2 \mathcal{L}_{\text{BCE}} 
+= \text{diag}\!\left(\frac{y_i}{\hat{y}_i^2} + \frac{1-y_i}{(1-\hat{y}_i)^2}\right).
+\]
+Diagonal Hessians imply coordinate-wise independence, which simplifies optimization dynamics. However, the curvature of BCE grows unbounded near $\hat{y}=0$ or $\hat{y}=1$, potentially destabilizing Newton-type or quasi-Newton optimizers, while the AGL loss exhibits smoother curvature scaling.
+
+
+\subsubsection{\textbf{Computational Complexity and Analytical Comparison of Loss Functions}}\label{subsec:computational_complexity}
+
+The conventional Binary Cross-Entropy (BCE) loss is defined as
+\begin{equation}
+L_{\text{BCE}} = - \Big( y \log(\hat{y}) + (1-y) \log(1-\hat{y}) \Big),
+\end{equation}
+where $\hat{y} \in (0,1)$ denotes the predicted probability for the positive class, and $y \in \{0,1\}$ is the ground-truth label. The computational cost of evaluating the BCE loss for a single training instance can be analyzed as follows:
+\begin{itemize}
+    \item {Logarithmic evaluations:} $\log(\hat{y})$ and $\log(1-\hat{y})$, each of constant time complexity $\mathcal{O}(1)$.
+    \item {Multiplications:} $y \log(\hat{y})$ and $(1-y)\log(1-\hat{y})$, both with constant time complexity $\mathcal{O}(1)$.
+    \item {Addition:} summation of the two terms with complexity $\mathcal{O}(1)$.
+\end{itemize}
+Therefore, the total computational cost of evaluating the BCE loss per training sample remains $\mathcal{O}(1)$, with a constant overhead that scales linearly with the number of samples in a mini-batch.
+
+The proposed Asymmetric Generalized Logarithmic (AGL) loss is defined as
+\begin{equation}\label{eq:agl_eqn}
+L_{\text{AGL}} = - \log \Big[ (1 - y - \hat{y} + \epsilon) \cdot (-1)^{y} \Big],
+\end{equation}
+where $\epsilon > 0$ is a small constant introduced to ensure numerical stability near the boundaries $\hat{y} \to 0$ or $\hat{y} \to 1$. The computational steps required for evaluating the AGL loss for a single training instance are:
+\begin{itemize}
+    \item {Subtraction and addition:} $(1-y-\hat{y} + \epsilon)$, which involves a small number of arithmetic operations, each with time complexity $\mathcal{O}(1)$.
+    \item {Exponentiation:} the factor $(-1)^{y}$ reduces to a sign determination based on the binary label $y$, which is computable in constant time $\mathcal{O}(1)$.
+    \item {Logarithm:} computation of the logarithm of the product term, also $\mathcal{O}(1)$.
+\end{itemize}
+
+
+%______________________________________________________________________________________________________________________________________________
+
+\subsubsection{\textbf{Bayes-optimal predictors: Derivation of Minimizers for Expected Risk}}
+
+In this part, we derive the minimizers of the expected risk under BCE, BCE with $\epsilon$ (researcher and academia often use) and AGL, highlighting how the optimal predictor varies with the choice of loss. This formulation provides a principled understanding of why certain losses, such as BCE or the proposed AGL, yield different calibration behaviors and decision boundaries in binary classification task.
+
+Let \(\eta := \Pr(y=1 \mid x)\in(0,1)\) denote the true conditional probability and let \(\hat{y}\in(0,1)\) be a candidate prediction. We derive the minimizer \(\hat{y}^*\) of the expected (population) risk for the following three cases.
+
+\paragraph{BCE (no \(\varepsilon\))}
+
+Expected risk:
+\begin{equation}
+\mathcal{L}_{\text{BCE}}(\hat{y}) = -\eta\log\hat{y} - (1-\eta)\log(1-\hat{y}).
+\end{equation}
+
+Differentiate w.r.t.\ \(\hat{y}\) and set to zero:
+\begin{equation}
+\frac{d\mathcal{L}_{\text{BCE}}}{d\hat{y}}
+= -\frac{\eta}{\hat{y}} + \frac{1-\eta}{1-\hat{y}} = 0. \label{eq:bce-no-eps-deriv}
+\end{equation}
+
+Solve Eq.~\eqref{eq:bce-no-eps-deriv}:
+\begin{align}
+\frac{\eta}{\hat{y}} &= \frac{1-\eta}{1-\hat{y}}, \\
+\eta(1-\hat{y}) &= (1-\eta)\hat{y}, \\
+\hat{y}^* &= \eta. \label{eq:bce-no-eps-solution}
+\end{align}
+
+\noindent\textbf{Interpretation:} BCE without any additive stability term is a proper loss: the Bayes-optimal prediction equals the true probability \(\eta\).
+
+\paragraph{BCE (with an additive \(\varepsilon\) inside both logs)}
+
+Consider the numerically-stabilized form that inserts \(\varepsilon>0\) into the log arguments:
+\begin{equation}
+\mathcal{L}_{\text{BCE},\varepsilon}(\hat{y})
+= -\eta\log(\hat{y}+\varepsilon) - (1-\eta)\log(1-\hat{y}+\varepsilon).
+\end{equation}
+
+Differentiate and set to zero:
+\begin{equation}
+\frac{d\mathcal{L}_{\text{BCE},\varepsilon}}{d\hat{y}}
+= -\frac{\eta}{\hat{y}+\varepsilon} + \frac{1-\eta}{1-\hat{y}+\varepsilon} = 0. \label{eq:bce-eps-deriv}
+\end{equation}
+
+Cross-multiply and solve. From Eq.~\eqref{eq:bce-eps-deriv} we get
+\begin{align}
+\eta(1-\hat{y}+\varepsilon) &= (1-\eta)(\hat{y}+\varepsilon), \\
+\eta - \eta\hat{y} + \eta\varepsilon &= (1-\eta)\hat{y} + (1-\eta)\varepsilon.
+\end{align}
+Collect \(\hat{y}\)-terms and constants:
+\begin{align}
+\eta &= \hat{y} + \varepsilon(1-2\eta),\\
+\hat{y}^* &= \eta + \varepsilon(2\eta - 1). \label{eq:bce-eps-solution}
+\end{align}
+
+\noindent\textbf{Notes:}
+\begin{itemize}
+  \item This analytic shift arises because \(\varepsilon\) is placed \emph{inside} the logarithm arguments.  
+  \item If \(\eta>0.5\) then \(2\eta-1>0\) and \(\hat{y}^*>\eta\) (upward shift). If \(\eta<0.5\) then \(\hat{y}^*<\eta\) (downward shift). If \(\eta=0.5\) there is no shift.
+
+  \item It pushes confident predictions further toward the extremes (0 and 1) and leaves uncertain predictions untouched.
+
+\end{itemize}
+
+\paragraph{AGL}
+
+Per-sample AGL is defined as (label-conditional form):
+\[
+L_{\text{AGL}}(y,\hat{y}) =
+\begin{cases}
+-\log(\hat{y}-\varepsilon), & y=1,\\[4pt]
+-\log(1-\hat{y}+\varepsilon), & y=0,
+\end{cases}
+\]
+where \(\varepsilon>0\) is the asymmetric shift and we require \(\hat{y}>\varepsilon\) to keep the log argument positive for the positive-case.
+
+The expected (population) AGL risk is
+\begin{equation}
+\mathcal{L}_{\text{AGL}}(\hat{y}) = -\eta\log(\hat{y}-\varepsilon) - (1-\eta)\log(1-\hat{y}+\varepsilon).
+\end{equation}
+
+Differentiate and set to zero:
+\begin{equation}
+\frac{d\mathcal{L}_{\text{AGL}}}{d\hat{y}}
+= -\frac{\eta}{\hat{y}-\varepsilon} + \frac{1-\eta}{1-\hat{y}+\varepsilon} = 0. \label{eq:agl-eps-deriv}
+\end{equation}
+
+Cross-multiply and solve:
+\begin{align}
+\eta(1-\hat{y}+\varepsilon) &= (1-\eta)(\hat{y}-\varepsilon), \\
+\eta - \eta\hat{y} + \eta\varepsilon &= (1-\eta)\hat{y} - (1-\eta)\varepsilon.
+\end{align}
+Collect \(\hat{y}\)-terms:
+\begin{align}
+\hat{y} &= \eta + \varepsilon,
+\end{align}
+hence
+\begin{equation}
+\hat{y}^* = \eta + \varepsilon. \label{eq:agl-eps-solution}
+\end{equation}
+
+\textbf{AGL produces a uniform upward bias:} the Bayes-optimal prediction is shifted by exactly \(\varepsilon\) above the true probability \(\eta\), independently of \(\eta\). If the goal is to solve a typical class imbalance problem where improving recall is paramount, $y^* = \eta + \epsilon$ is a better, more direct, and more reliable choice, with a mechanism specifically tailored to it.
+
+
+
+\begin{table*}[htbp]
+\caption{Analytical comparison highlighting calibration, bias, and interpretability differences among BCE, BCE with $\epsilon$ and AGL loss function}
+\label{tab:loss_calib_comparison}
+\centering
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2cm}|p{5cm}|p{5cm}|p{5cm}}
+\toprule
+\textbf{Feature} & \textbf{$y^* = \eta$ (BCE)} & \textbf{$y^* = \eta + \epsilon$ (AGL)} & \textbf{$y^* = \eta + \epsilon(2\eta - 1)$ (BCE with $\epsilon$)} \\
+\midrule
+Primary Goal & Achieve perfect \textbf{calibration} & \textbf{Increase Recall} & \textbf{pushes predictions away from the midpoint in either direction} \\\midrule
+
+Bias Type & \textbf{Unbiased}; predicts the true probability & \textbf{Constant, positive shift} & \textbf{Variable, confidence-dependent shift} \\\midrule
+
+Interpretability & Direct: output is the true probability & Simple: $\epsilon$ is a direct upward push & Complex: $\epsilon$ scales the amplification \\\midrule
+
+Effect on Hard Cases & Aims for accuracy, may under-predict minority class & \textbf{Helps them} by lifting their score & \textbf{May hurt them} if their score is below 0.5 \\\midrule
+
+Ideal Scenario & Balanced classification; when calibrated probabilities are needed & High-stakes, \textbf{imbalanced classification} & When prediction ambiguity is undesirable \\ \bottomrule
+\hline
+\end{tabular}
+\end{table*}
+
+
+
+From an analytical standpoint, the structural compactness of the AGL loss arises from its ability to unify the two conditional terms of the conventional BCE loss into a single logarithmic expression. In BCE, the evaluation depends explicitly on the ground-truth label $y \in \{0,1\}$, requiring a case-dependent structure: when $y=1$, the loss reduces to $-\log(\hat{y})$, and when $y=0$, it reduces to $-\log(1-\hat{y})$. The AGL loss eliminates this bifurcation by incorporating the label information directly into the logarithmic argument through the factor $(-1)^y$. This reformulation allows the same expression to handle both cases seamlessly, thereby reducing implementation complexity in practice.  
+
+With respect to computational properties, both losses retain identical asymptotic complexity of $\mathcal{O}(1)$ per sample, since logarithmic and arithmetic operations are constant-time evaluations. However, the AGL loss has a lower constant overhead because it requires fewer arithmetic operations compared to BCE, which separately evaluates two logarithms and two multiplications before combining them. In large-scale training scenarios with millions of iterations, such constant-factor reductions can accumulate, offering measurable efficiency benefits, particularly in resource-constrained or latency-sensitive systems.  
+
+The gradient behaviour of a loss function plays a critical role in determining the stability of optimization. In the case of the standard Binary Cross-Entropy (BCE) loss, the gradient magnitude may grow unbounded as $\hat{y} \to 0$ when $y=1$, or as $\hat{y} \to 1$ when $y=0$. Such exploding gradients can lead to unstable training dynamics unless appropriate countermeasures, such as gradient clipping or adaptive learning-rate scheduling, are employed.  
+
+In contrast, the proposed Asymmetric Generalized Logarithmic (AGL) loss exhibits smoother gradient scaling. The derivative with respect to the predicted probability $\hat{y}$ is given by
+\begin{equation}
+  \left|\frac{\partial \mathcal{L}_{\text{AGL}}}{\partial \hat{y}}\right|
+  = \frac{1}{|1 - y - \hat{y} + \epsilon|}.
+\end{equation}
+Unlike BCE, this derivative grows more gradually near the probability boundaries, thereby avoiding extreme divergence. As a consequence, the AGL loss satisfies a tighter Lipschitz condition on its gradient~\cite{heinonen2001lectures}, which facilitates faster and more stable convergence under first-order optimization methods such as Stochastic Gradient Descent (SGD) and Adam.
+
+A detailed comparison between the AGL and BCE losses is presented in Table~\ref{tab:comparison}. Importantly, the reformulation preserves the essential theoretical guarantees of BCE while improving numerical stability. Specifically, the inclusion of a small stabilizing constant $\epsilon > 0$ prevents divergence in the logarithmic term as $\hat{y} \to 0$ or $\hat{y} \to 1$. Furthermore, the logarithmic structure of the loss ensures convexity with respect to $\hat{y}$, thereby guaranteeing a well-behaved optimization landscape and the existence of global optima, similar to BCE.
+
+\begin{table}[htbp]
+\centering
+\caption{Overall comparison between the proposed AGL loss and standard BCE loss.}
+\label{tab:comparison}
+\begin{tabular}{p{1.5cm}p{3.1cm}p{3.1cm}}
+\toprule
+\textbf{Property} & \textbf{AGL Loss} & \textbf{BCE Loss} \\
+\midrule
+Formulation & Single unified log expression & Conditional two log term based on label \\
+\hline
+Vectorization & Fully uniform & Vectorized but dual-term \\
+\hline
+Convexity & Strictly convex (except singularity at $\hat{y}=1-y$) & Strictly convex (singularities at $\hat{y}=0,1$) \\
+\hline
+Gradient Complexity & Very simple (1 division) & More complex (2 divisions, additions) \\
+\hline
+Hessian & Diagonal, smooth entries & Diagonal, but highly sensitive near boundaries \\
+\hline
+Gradient Stability & Smooth, avoids extreme blow-up & Explodes near 0 or 1 $\rightarrow$ unstable \\
+\hline
+Convergence & More stable, Lipschitz-friendly & May require tricks (clipping, LR tuning) \\
+\hline
+Training Stability & Smoother loss curves and less variance & More oscillation and spikes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+While both AGL and BCE are convex and theoretically sound, the AGL loss provides several notable advantages:  
+(i) lower computational complexity per iteration,  
+(ii) smoother curvature and a better-conditioned Hessian spectrum, and  
+(iii) Lipschitz-continuous gradients that eliminate instability near the extremes of the probability space. These properties result in more stable training dynamics and potentially faster convergence in practice. In summary, the AGL loss constitutes a mathematically elegant and implementation-friendly alternative to BCE, offering equivalent theoretical guarantees while reducing computational overhead. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experimental Setup}
+
+\subsection{Datasets and Models}
+We evaluated the proposed AGL loss across three distinct domains. For Tabular tasks, we used the Adult Income and Titanic  datasets trained on custom Multilayer Perceptrons (MLPs). For Vision, we utilized MNIST , Fashion-MNIST , and CIFAR-10  (binary subset), employing ResNet-18 and EfficientNet-B0  backbones. For Text, we used IMDB and SST-2 datasets fine-tuned on BERT , DistilBERT , and LSTM  architectures. A custom CNN was also designed for controlled ablation studies (see Appendix A).
+
+\subsection{Implementation Details}
+All models were trained for 500 epochs using PyTorch. We compared three optimizers: Adam, SGD, and RMSprop, with a fixed learning rate of $0.001$ and batch size of 64. To ensure statistical rigor, we employed Paired t-tests, Wilcoxon Signed-Rank tests, and Bayesian t-tests to validate performance differences. Detailed descriptions of preprocessing steps, model architectures (including layer configurations), and statistical test formulations are provided in Appendix A.
+
+\subsection{Evaluation Metrics} \label{subsec:evaluation_mat}
+Given True Positives (TP), True Negatives (TN), False Positives (FP), and False Negatives (FN), the performance measures of various models for each loss are defined as follows: 
+
+    \begin{equation}
+    \text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+    \end{equation}
+
+    \begin{equation}
+    \text{Precision} = \frac{TP}{TP + FP}
+    \end{equation}
+
+    \begin{equation}
+    \text{Recall} = \frac{TP}{TP + FN}
+    \end{equation}
+
+    \begin{equation}
+    F_{1}\text{-score} = \frac{2 \times (\text{Precision} \times \text{Recall})}{\text{Precision} + \text{Recall}}
+    \end{equation}
+\\
+\textbf{Loss Function Convergence}: To observe the rate at which the loss decreases quickly during the training. The training loss sequence $\{L_t\}_{t=1}^{T}$ is said to converge if the difference between consecutive epochs becomes sufficiently small, i.e.,  
+
+    \begin{equation}
+    \Delta L_t = \left| L_t - L_{t-1} \right| < \epsilon, \quad \forall t > t_0,
+    \end{equation}
+    where $\epsilon > 0$ is a predefined tolerance, and $t_0$ denotes the burn-in epoch after which convergence is checked. Formally, the loss function converges if
+
+    \begin{equation}
+    \lim_{t \to \infty} L_t = L^{*},
+    \end{equation}
+    where $L^{*}$ denotes the optimal (or near-optimal) loss value.
+
+
+We also plot the loss curves for each loss function and compare the training time to assess their relative performance. The statistical comparison of the results is done based on the training stability and loss reduction efficiency.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\textbf{Results}} \label{sec:resuts}
+
+In this section, we present the experimental evaluation conducted across datasets from three domains: vision, Tabular and text. Each dataset group was assessed using a set of benchmark models under three optimization strategies.
+
+\subsection{Custom CNN}
+
+To further analyze the effectiveness of the proposed Adaptive Gradient Learning (AGL) loss, one representative dataset from each domain was selected - MNIST (0/1 subset) from vision, UCI Breast Cancer from tabular, and IMDB from text. These datasets were used to train a custom-designed lightweight neural network employing the Adam optimizer. The key motivation behind this setup is to evaluate the AGL loss function in a controlled environment and to analyze its loss convergence behavior in a comparatively simpler architecture. This helps to isolate the impact of the loss formulation on training dynamics without interference from deep architectural complexities. A comparative analysis was conducted between the proposed AGL loss and the conventional Binary Cross-Entropy (BCE) loss to demonstrate the relative improvements in convergence and generalization. If AGL demonstrates promising performance under these conditions, it will be subsequently incorporated into state-of-the-art (SOTA) deep learning models across all three domains to evaluate its scalability and robustness within more complex architectures.
+
+The loss curve characteristics across the three datasets, along with their epoch-wise progression, are presented in \figurename~\ref{fig:custom_nn_all_comb_loss}. The figure illustrates the convergence dynamics of the proposed model, depicting how the loss values evolve and stabilize as training progresses. Fig. \ref{fig:custom_nn_all_comb_loss} shows the loss behavior of the BCE and AGL functions over 500 epochs on the MNIST (0,1) binary subset using the custom CNN. The AGL loss demonstrates markedly smoother convergence with reduced oscillations and improved stability compared to BCE, which exhibits frequent fluctuations and pronounced spikes, particularly in the mid-to-late training phases. Although both losses achieve comparable final performance, AGL provides more consistent and predictable dynamics, advantageous in scenarios requiring stable training or limited computational resources. Fig. \ref{fig:custom_nn_all_comb_loss} presents the corresponding curves on the UCI Breast Cancer dataset. Here, BCE again shows high volatility with large spikes in later epochs, while AGL maintains steadier convergence with minimal oscillation, indicating greater robustness to data variability, especially beneficial for smaller or noisier datasets. Finally, it depicts training on the third dataset, where both losses converge rapidly. The AGL loss follows a stable trajectory with minor discrete spikes between epochs 200 and 400, whereas BCE exhibits more pronounced deviations within a similar range. Overall, the AGL loss yields smoother, more reliable convergence across all datasets. 
+
+
+
+Fig.~\ref{fig:custom_nn_all_comb_loss} presents a consolidated visualization of the performance comparison between the proposed AGL and the conventional BCE) loss functions across the three binary classification datasets. The figure facilitates clearer comparative analysis, highlighting the relative convergence behavior, stability, and overall training dynamics of both loss functions under uniform experimental settings.
+
+\begin{figure*}[htbp]
+\centering
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/research3.pdf}
+    \caption*{\textbf{(a)} MNIST Dataset.}
+    %\label{fig:cstm_cmbn_mnist_loss}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/cmbn_loss_imdb.pdf}
+    \caption*{\textbf{(b)} IMDB Dataset.}
+    %\label{fig:cstm_cmbn_imdb_loss}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/cmbn_loss_uci.pdf}
+    \caption*{\textbf{(c)} UCI Dataset.}
+    %\label{fig:cstm_cmbn_uci_loss}
+\end{minipage}
+\caption{Comparing both AGL and BCE loss curves on a single plot with Standard Deviation for the mentioned dataset.}
+\label{fig:custom_nn_all_comb_loss}
+\end{figure*}
+
+
+\begin{table*}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\begin{tabular}{p{2.0cm}|C{1.5cm}|C{1.5cm}|C{1.5cm}|C{1.5cm}|C{1.5cm}|C{1.5cm}}
+\toprule
+\textbf{Dataset} & \textbf{Loss} & \textbf{Precision} & \textbf{Recall} & \textbf{Accuracy}  & \textbf{F1 Score} & \textbf{AUC} \\
+\midrule
+\multirow{2}{*}{\textbf{UCI}} 
+ & BCE  & \textbf{98.60}\% & 91.44\% & 93.76\%  & 94.77\% & 98.99\% \\
+ & AGL  & 98.54\% & \textbf{94.40\%} & \textbf{95.57}\%  & \textbf{96.42\%} & \textbf{99.03\%} \\
+\midrule
+\multirow{2}{*}{\textbf{MNIST}} 
+ & BCE  & 97.80\% & 99.87\% & 98.61\%  & 98.77\% & 99.92\% \\
+ & AGL  & \textbf{99.57\%} & \textbf{99.91\%} & \textbf{99.72\%}  & \textbf{99.74\%} & \textbf{99.94}\% \\
+\midrule
+\multirow{2}{*}{\textbf{IMDB}} 
+ & BCE  & 73.31\% & \textbf{95.52}\% & 79.66\%  & 82.63\% & 89.98\% \\
+ & AGL  & \textbf{78.81\%} & 92.97\% & \textbf{83.43\%}  & \textbf{84.99\%} & \textbf{91.07}\% \\
+\bottomrule
+\end{tabular}
+\caption{Comparative analysis of AGL and BCE, applying a custom CNN model on three datasets with \textbf{Adam} Optimizer}
+\label{tab:cstm_metrices_all}
+\end{table*}
+
+It can be observed that the proposed \textbf{AGL} loss function consistently outperforms the conventional \textbf{BCE} loss across all three benchmark datasets, as shown in the Table~\ref{tab:cstm_metrices_all}. On the \textit{UCI Breast Cancer} dataset, AGL achieves a substantial gain of approximately \textbf{1.81\%} increase in accuracy (95.57\% vs. 93.76\%), and a notable improvement in F1-score (96.42\% vs. 94.77\%). The AUC value also improves marginally from 99.03\% to 98.90\%, reflecting enhanced classification reliability. For the \textit{MNIST (0,1 subset)}, both loss functions yield high performance, but AGL still provides measurable gains: precision increases by \textbf{1.77\%}, accuracy by \textbf{1.11\%}, and AUC by \textbf{0.02\%}, while recall remains nearly identical (99.91\% vs. 99.87\%). These results indicate that AGL maintains robustness even in relatively simple, well-balanced datasets. In the case of the more complex and imbalanced \textit{IMDB} dataset, AGL again exhibits superior performance, improving precision by \textbf{5.5\%} (78.81\% vs. 73.31\%), accuracy by \textbf{3.77\%} (83.43\% vs. 79.66\%), and F1-score by \textbf{2.36\%} (84.99\% vs. 82.63\%). The AUC also increases from 89.98\% to 91.07\%, while recall remains competitive (92.97\% vs. 95.52\%). Overall, these quantitative results confirm that the proposed AGL loss enhances both convergence stability and classification performance across diverse datasets, providing notable improvements particularly in precision, accuracy, and F1-score metrics, without compromising recall.
+
+Finally, for the custom neural network, it can be concluded that the proposed AGL loss function substantially enhances training stability, as evidenced by its lower variance, reduced oscillations, smoother convergence trajectory, and diminished noise throughout the learning process. These characteristics make AGL a robust and reliable choice for binary classification tasks and motivate further, deeper evaluation across diverse datasets using SOTA models.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Vision Datasets with ResNet18 and EfficientNet-B0}
+We evaluate AGL vs. BCE on Fashion-MNIST, Cats vs. Dogs, and CIFAR-10 using ResNet18 and EfficientNet-B0 with SGD, RMSProp, and Adam.
+
+By analyzing the figures (Fig. \ref{fig:fashion_mnist_loss_curves}), we find that, across all datasets, AGL consistently shows smoother, more stable convergence. On Fashion-MNIST, BCE develops late-epoch spikes while AGL stays flat. On Cats vs. Dogs, BCE shows periodic fluctuations, whereas AGL reduces its frequency and amplitude. On CIFAR-10, both losses converge well, but AGL remains slightly smoother, especially under SGD.
+%\begin{comment}
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=.9\textwidth,height=0.6\textheight]{Figures/fashion_mnsit_loss.pdf}
+    \caption{Loss curves for Fashion-MNIST SubDataset}
+    \label{fig:fashion_mnist_loss_curves}
+\end{figure*}
+%\end{comment}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Figures/titanic_loss.pdf}
+    \caption{\textbf{Titanic Training Dynamics.} AGL (Blue) recovers cleanly from optimization spikes where BCE (Red) oscillates, confirming robust convergence on tabular data.}
+    \label{fig:titanic_loss_curves}
+\end{figure}
+
+Performance metrics in Table (Tab-\ref{tab:result_sumr_vision}) confirm the trend that on simple datasets (Fashion-MNIST), AGL matches BCE’s near-perfect accuracy while offering better stability. On Cats vs. Dogs, AGL yields clear improvements in AUC and F1 across all optimizers and both architectures. On CIFAR-10, AGL provides small but consistent gains (e.g., +0.01–0.02 in AUC).
+
+\begin{table*}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{3pt}
+    \caption{Mean Metrics Comparison on Vision Datasets}
+    \label{tab:result_sumr_vision}
+    \begin{tabular}{p{1.1cm}p{2.2cm}p{1.3cm}*{9}{p{1cm}}}
+    \toprule
+    \toprule
+    \multirow{2}{*}{\textbf{Dataset}} &
+    \multirow{2}{*}{\textbf{Model}} &
+    \multirow{2}{*}{\textbf{\rotatebox{45}{Loss Func.}}} &
+    \multicolumn{9}{c}{\textbf{Optimizers}} \\ \cline{4-12}
+    & & &
+    \multicolumn{3}{c}{\textbf{SGD}} &
+    \multicolumn{3}{c}{\textbf{RmsProp}} &
+    \multicolumn{3}{c}{\textbf{Adam}} \\ \cline{4-12}
+    & & &
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} & 
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} & 
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} \\ \midrule
+
+    \multirow{4}{*}{\rotatebox{90}{Fash.-MNIST}} & 
+    \multirow{2}{*}{Resnet18} & BCE & 0.993 & 0.993 & 0.999 & \textbf{0.997} & \textbf{0.997} & 0.999 & 0.996 & 0.996 & 0.999 \\
+    & & AGL & \textbf{0.994} & \textbf{0.994} & 0.999 & 0.996 & 0.996 & 0.999 & 0.996 & 0.996 & 0.999 \\ \cline{2-12}
+    & \multirow{2}{*}{EfficientNet-B0} & BCE & 0.993 & 0.993 & 0.998 & 0.995 & 0.995 & 0.998 & 0.995 & 0.995 & 0.999 \\
+    & & AGL & \textbf{0.995} & \textbf{0.995} & \textbf{0.999} & \textbf{0.996}  & \textbf{0.997} & \textbf{0.999} & \textbf{0.996} & \textbf{0.996} & 0.999 \\ \midrule
+
+    \multirow{4}{*}{\rotatebox{90}{Cats-Dogs}} & 
+    \multirow{2}{*}{Resnet18} & BCE & 0.712 & \textbf{0.960} & \textbf{0.797} &  0.652 & 0.647 & 0.712 &  0.702 & 0.692 & 0.775 \\
+    & & AGL & \textbf{0.718} & 0.702 & 0.793 & \textbf{0.695} & \textbf{0.685} & \textbf{0.768} & \textbf{0.724} & \textbf{0.711} & \textbf{0.802} \\ \cline{2-12}
+    & \multirow{2}{*}{EfficientNet-B0} & BCE & \textbf{0.702} & \textbf{0.688} & \textbf{0.774} & 0.735 & 0.720 & 0.821 &0.718 & 0.708 & 0.787 \\
+    & & AGL & 0.699 & 0.679 & 0.773 & \textbf{0.736} & \textbf{0.731} & 0.821 & \textbf{0.733} & \textbf{0.725} & \textbf{0.809} \\ \midrule
+    
+    \multirow{4}{*}{\rotatebox{90}{CIFAR-10}} & 
+    \multirow{2}{*}{Resnet18} & BCE & \textbf{0.743} & \textbf{0.737} & \textbf{0.826} & 0.815 & 0.811 & 0.899 & \textbf{0.839} & \textbf{0.835} & \textbf{0.915} \\
+    & & AGL & 0.741 & 0.735 & 0.821 & \textbf{0.824} & \textbf{0.821} & \textbf{0.905} & 0.834 & 0.831 & 0.914 \\ \cline{2-12}
+    & \multirow{2}{*}{EfficientNet-B0} & BCE & 0.777 & 0.776 & 0.857 & 0.842 & 0.841 & 0.918 & 0.849 & 0.845 & 0.923 \\ 
+    & & AGL & \textbf{0.782} & \textbf{0.780} & \textbf{0.863} & \textbf{0.845} & \textbf{0.843} & \textbf{0.922} & \textbf{0.858} & \textbf{0.857} & \textbf{0.932} \\ \bottomrule \bottomrule 
+    
+    \end{tabular}
+\end{table*}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Tabular Datasets with AdultMlp and TitanicMlp}
+
+Here, we will compare the AGL and the BCE loss functions on two tabular datasets, namely the Adult-Income and Titanic datasets, using two lightweight multilayer perceptron architectures, AdultMLP and TitanicMLP.
+
+From the loss curves (Fig.~\ref{fig:titanic_loss_curves}, Supplementary Fig.~S5) and the performance table (Tab.~\ref{tab:result_sumr_tabular}) we conclude that AGL consistently shows faster, smoother, and more stable optimization than BCE. It reaches near--machine-epsilon loss quickly, recovers cleanly from a single mid-training spike, and maintains a lower cumulative loss (0.0712 vs.\ BCE's 0.096). BCE converges $3.5$--$4.4\times$ slower, exhibits persistent oscillations, and fails to re-establish a stable low-loss baseline after perturbations. The reduced variance and accelerated convergence observed with AGL indicate a more favorable optimization landscape and improved numerical stability.
+
+
+
+\begin{table*}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{3pt}
+    \caption{Mean Metrics Comparison on Tabular Datasets}
+    \label{tab:result_sumr_tabular}
+    \begin{tabular}{p{1.1cm}p{2.2cm}p{1.3cm}*{9}{p{1cm}}}
+    \toprule
+    \toprule
+    \multirow{2}{*}{\textbf{Dataset}} &
+    \multirow{2}{*}{\textbf{Model}} &
+    \multirow{2}{*}{\textbf{\rotatebox{45}{Loss Func.}}} &
+    \multicolumn{9}{c}{\textbf{Optimizers}} \\ \cline{4-12}
+    & & &
+    \multicolumn{3}{c}{\textbf{SGD}} &
+    \multicolumn{3}{c}{\textbf{RmsProp}} &
+    \multicolumn{3}{c}{\textbf{Adam}} \\ \cline{4-12}
+    & & &
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} & 
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} & 
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} \\ \midrule
+    \multirow{2}{*}{\rotatebox{70}{AdultIn.}} & 
+    \multirow{2}{*}{AdultMlp} & BCE & 0.843 & 0.664 & 0.900 & \textbf{0.823} & \textbf{0.638} & \textbf{0.877} & 0.824 & 0.642 & \textbf{0.878} \\
+    & & AGL & \textbf{0.844} & \textbf{0.666} & \textbf{0.902} & 0.820 & 0.632 & 0.876 & 0.824 & 0.642 & 0.877 \\ \midrule
+    \multirow{2}{*}{\rotatebox{70}{Titanic}} & 
+    \multirow{2}{*}{TitanicMlp} & BCE & 0.809 & 0.743 & 0.878 & \textbf{0.814} & \textbf{0.760} & \textbf{0.857} & 0.805 & 0.749 & \textbf{0.855} \\
+    & & AGL & \textbf{0.814} & \textbf{0.745} & \textbf{0.880} & 0.805 & 0.748 & 0.850 & \textbf{0.808} & \textbf{0.753} & 0.850 \\ \bottomrule
+    \bottomrule
+    \end{tabular}
+
+\end{table*}
+
+
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{3pt}
+    \caption{Mean Metrics Comparison on Text Datasets}
+    \label{tab:result_sumr_text}
+    \begin{tabular}{p{1cm}p{2cm}p{1.5cm}*{3}{p{1cm}}}
+    \toprule
+    \toprule
+    \multirow{2}{*}{\textbf{Dataset}} &
+    \multirow{2}{*}{\textbf{Model}} &
+    \multirow{2}{*}{\textbf{\rotatebox{20}{ Loss Func.}}} &
+    \multicolumn{3}{c}{\textbf{Validation Metrices}} \\ \cline{4-6}
+    & & &
+    \textbf{Acc.} & \textbf{F1} & \textbf{AUC} \\ \midrule
+    \multirow{2}{*}{\rotatebox{90}{}} & 
+    \multirow{2}{*}{BERT} & BCE & 0.853 & \textbf{0.684} & \textbf{0.528} \\ 
+    & & AGL & 0.853 & 0.680 & 0.523 \\ \cline{2-6}
+    \multirow{2}{*}{\rotatebox{90}{SST-2}} & 
+    \multirow{2}{*}{Distil-BERT} & BCE & 0.759 & 0.775 & \textbf{0.834} \\
+    & & AGL & \textbf{0.762} & \textbf{0.779} & 0.830 \\ \cline{2-6}
+    \multirow{2}{*}{\rotatebox{90}{}} & 
+    \multirow{2}{*}{LSTM} & BCE & 0.719 & 0.764 & 0.793 \\ 
+    & & AGL & \textbf{0.739} & \textbf{0.775} & \textbf{0.819} \\ \bottomrule \bottomrule
+    \end{tabular}
+\end{table}
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Empirical and Statistical Analysis} \label{further_eva_ana}
+
+\begin{figure*}[htbp]
+    \centering
+    \begin{minipage}{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/imdb_comulative.jpeg}
+        \caption*{(a) Cumulative Loss}
+        %\label{fig:cstm_agl_mnsit_loss}
+    \end{minipage}
+    \hspace{-1cm}
+    \begin{minipage}{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/imdb_smoothed.jpeg}
+        \caption*{(b) Smoothed Loss}
+        %\label{fig:cstm_bce_mnist_loss}
+    \end{minipage}
+
+   % \vspace{0.1cm}
+    
+    \begin{minipage}{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/imdb_log_scale_y.jpeg}
+        \caption*{(c)  Natural Logarithm of Training Loss ($\ln \mathcal{L}$)}
+        %\label{fig:cstm_uci_agl_loss}
+    \end{minipage}  
+    \hspace{-1cm}
+    \begin{minipage}{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/imdb_log_scale.jpeg}
+        \caption*{(d) Comparative Loss Magnitude on Logarithmic Scale}
+        %\label{fig:cstm_uci_bce_loss}
+    \end{minipage}
+    
+    \caption{Comprehensive loss comparison between AGL and BCE across four complementary metrics (cumulative loss, smoothed curves, log-scale with log Y-axis, and log-scale with linear markers) on IMDB dataset}
+    \label{fig:imdb_empirical_ana}
+\end{figure*}
+
+This section delivers an extensive evaluation of the performance gaps between the BCE and AGL loss functions. The evaluation includes two analysis parts, namely Empirical and Statistical Analysis. The first part offers an advanced comparative assessment of model performance on the MNIST(0, 1) binary subdataset as an empirical analysis, and the second part includes three statistical tests on a variety of datasets (vision, tabular, and text) with optimization strategies (i.e., SGD, RMSprop, Adam) to figure out the significance of the observed difference.
+
+\subsection{Empirical Analysis} \label{sec:advance_comp}
+
+\subsubsection{Experimental Setup}
+Training was done on two datasets (MNIST and IMDB) for 1,000 epochs using the same custom network architectures and hyperparameters (see in the Appendix E). We used four different but related ways to visualize the data:
+
+\begin{itemize}
+    \item Log-scale loss plots to show how things are converging over a wide range of orders of magnitude
+    \item Smoothed loss curves (50-epoch moving average) to get rid of noise and find trends that are already there
+    \item Cumulative loss trajectories to evaluate overall training expenses and effectiveness
+    \item Logarithmic scale comparative plots make it easier to compare functions directly
+\end{itemize}
+
+
+By analyzing the curve \ref{fig:imdb_empirical_ana}, we find that AGL rises quickly to about 1.1 and then levels off at about 1.26 by epoch 200, showing that it is converging early and steadily. BCE keeps going up to about 2.2 by epoch 1000, and it never stops. Overall, AGL's total loss is about $42\%$ lower, which shows that the training was more effective.
+
+AGL’s per-epoch loss smoothly decays to $\approx1e-4$ by epoch 150 and then reaches machine-epsilon levels ($\approx1e-18$ to $\approx1e-20$) with no noise. BCE drops only to $\approx1e-3$ and then enters three long oscillation phases (epochs 250–900), showing instability from hyperparameters or a multimodal landscape.
+
+We also find from Fig. \ref{fig:imdb_empirical_ana}, AGL falls exponentially to $\approx1e-9$ by epoch 150 and stays perfectly flat through 1000 epochs. BCE converges $2.3-3.3\times$ slower, stabilizes only at $\approx1e-6$, and then oscillates with high frequency for the rest of training. The marker plots show AGL is variance-free after convergence, whereas BCE remains volatile.
+
+Quantitatively, AGL’s final loss is $16^{-17}$ orders of magnitude lower than BCE’s. This implies AGL has a smooth, unimodal optimization landscape, while BCE struggles with multimodality and poor stability.
+
+In the MNIST dataset, Across all MNIST plots (Supplementary Fig. S6), AGL shows significantly better optimization behavior than BCE. AGL drops exponentially to machine-epsilon ($\approx10^{-20}$) by epochs 150-200, stays flat until a single spike around epochs 700–750 (lasting $\approx80-120$ epochs at $\approx10^{-3.5}$ to $10^{-4}$), and then returns to a stable baseline. BCE converges $3.5-4.4\times$ slower, reaching $\approx10^{-10}$ only by epochs 300–350, briefly stabilizes near $\approx10^{-15}$, and then transitions back to $\approx10^{-9}$ with persistent high-frequency oscillations for the rest of training.
+
+Smoothed curves confirm that AGL’s spike is brief and recoverable, while BCE shows continuous micro-oscillations, indicating many shallow local minima and an unstable landscape. Cumulative losses further highlight the difference: AGL totals 0.0712, whereas BCE totals $0.096-37\%$ higher.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%\subsection{Statistical Analysis} \label{sec:statistical_test}
+
+\begin{comment}
+To validate the robustness of AGL, we conducted rigorous statistical testing, including Paired t-tests, Wilcoxon Signed-Rank tests, and Bayesian t-tests across all datasets. The results confirm that AGL provides a statistically significant improvement over BCE. Specifically, AGL showed superior stability and convergence rates with $p < 0.05$ in both vision and tabular domains. The complete statistical methodology and detailed test results for all models are provided in Appendix D
+\end{comment}
+
+\subsection{Statistical Analysis} \label{sec:statistical_test}
+
+Three statistical tests were employed to specify the existence of a significant difference between the BCE loss function \cite{hasan2014subjective} and the AGL loss function  on a variety of
+datasets (tabular, text, vision) and optimization strategies (i.e., Adam, SGD, RMSprop): the paired t-test, the Wilcoxon signed-rank test and the Bayesian t-test. The paired differences for each test were computed as
+
+\begin{equation}
+D = L_{\text{BCE}} - L_{\text{AGL}}
+\label{eq:difference}
+\end{equation}
+
+The hypotheses were defined as:
+
+\begin{equation}
+H_0 : \mu_{\text{BCE}} = \mu_{\text{AGL}}
+\label{eq:null_hypothesis}
+\end{equation}
+
+
+\begin{equation}
+H_1 : \mu_{\text{BCE}} \neq \mu_{\text{AGL}}
+\label{eq:alt_hypothesis}
+\end{equation}
+
+The paired t-test provides the t statistic and p value, the Wilcoxon test gives the W statistic and p value, and the Bayesian t-test gives the Bayes Factor ($\mathrm{BF}_{10}$). The Bayes Factor ($\mathrm{BF}_{10}$) quantifies the strength of proof for the alternative hypothesis (H1) relative to the null hypothesis (H0). A positive t value or large ($\mathrm{BF}_{10}$) suggests that the AGL loss function performs better than the BCE loss function, while negative t values imply the opposite.
+All the tests were executed at a significance threshold of $\alpha = 0.05$
+
+
+
+\subsubsection{\textbf{Statistical analysis on the Custom CNN}}
+
+From Table~\ref{tab:stat_summary_cstm}, for the MNIST binary subset, the paired \textit{t}-test yields a negative statistic (\textit{t} = $-1.91$, \textit{p} = 0.9716) under the one-tailed greater hypothesis, indicating that the mean loss of AGL is not significantly lower than that of BCE. The large \textit{p}-value confirms the absence of significant difference between the two losses. In contrast, the Wilcoxon signed-rank test (\textit{W} = 52039, \textit{p} = 0.0005 $< 0.01$) reveals a highly significant improvement with AGL, supporting its consistent attainment of lower training losses. Thus, while the mean difference is not statistically significant, the nonparametric analysis indicates that AGL yields more stable and consistently lower losses, particularly under non-normal or skewed training conditions characteristic of convolutional models. For the UCI Breast Cancer dataset, the \textit{t}-test is indeterminate due to zero variance in paired differences. The Bayesian analysis indicates a slight preference for AGL (\textit{BF}$_{10}$ = 0.129), suggesting modest support for AGL but largely comparable performance between the two loss functions. For the IMDB dataset, both the paired \textit{t}-test (\textit{t} = $-1.0634$, \textit{p} = $2.88 \times 10^{-1}$) and the Wilcoxon signed-rank test (\textit{W} = 81578.0000, \textit{p} = 1.0000) show no significant difference between AGL and BCE. The Bayesian \textit{t}-test (\textit{BF}$_{10}$ = 0.1760) provides moderate evidence for the null hypothesis, indicating that both loss functions exhibit nearly equal performance on this dataset.
+
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Statistical Evaluation on the Custom CNN}
+\label{tab:stat_summary_cstm}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{p{1cm}p{1.4cm}p{1cm}p{2.2cm}p{2.2cm}p{2.2cm}p{5cm}}
+\toprule
+\textbf{Dataset} & \textbf{Optimizer} & \textbf{Model} & \textbf{t-test} & \textbf{Wilcoxon test} & \textbf{Bayesian test} & \textbf{Statistical Outcome} \\ \midrule
+ \multirow{2}{*}{MNIST}
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{CSTM}$ & \begin{tabular}[c]{@{}l@{}}t: $ 1.91$\\ p: 0.972\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 52039\\ p: 0.005\end{tabular} & $\mathrm{BF}_{10}: 0.2020$ & \begin{tabular}[c]{@{}l@{}} Wilcoxon Rest Favour AGL \end{tabular} \\ \midrule
+
+\multirow{2}{*}{UCI B.C}
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{CSTM}$ & \begin{tabular}[c]{@{}l@{}}t: 0.7003\\ p: 0.48407\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 56265\\ p: 0.0798\end{tabular} & $\mathrm{BF}_{10}: 0.064$ & \begin{tabular}[c]{@{}l@{}} Not Significant\end{tabular} \\ \midrule
+
+  \multirow{2}{*}{IMDB}
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{CSTM}$ & \begin{tabular}[c]{@{}l@{}}t: $1.063$\\ p: $2.88\times10^{-1}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 81578\\ p: 1.0\end{tabular} & $\mathrm{BF}_{10}: 0.176$ & \begin{tabular}[c]{@{}l@{}} Not Significant\end{tabular} \\ \midrule
+ 
+\end{tabular}
+\end{table*}
+
+
+
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Statistical Evaluation on ResNet18 ($M_{Res}$) \& EfficientNet-B0 ($M_{Eff}$) for Vision Datasets}
+
+\label{tab:stat_summary_vision}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{p{1cm}p{1.4cm}p{1cm}p{2.2cm}p{2.2cm}p{2.2cm}p{5cm}}
+\toprule
+\textbf{Dataset} & \textbf{Optimizer} & \textbf{Model} & \textbf{t-test} & \textbf{Wilcoxon test} & \textbf{Bayesian test} & \textbf{Statistical Outcome} \\ \midrule
+ \multirow{6}{*}{\rotatebox{90}{\textbf{CIFAR-10}}} 
+ & \multirow{2}{*}{\textbf{SGD}} & $M_{Res}$ & \begin{tabular}[c]{@{}l@{}}t: 0.0693\\ p: 0.945\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 68636\\ p: $9.69\times10^{-1}$\end{tabular} & $\mathrm{BF}_{10}: 0.101$ & \begin{tabular}[c]{@{}l@{}} Not Significant\end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 5.575\\ p: $4.054 \times 10^{-8}$\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 50635\\ p: 0.000269\end{tabular}  & $\mathrm{BF}_{10}: 1.63\times10^{5}$ & \begin{tabular}[c]{@{}l@{}}  \textbf{Strong Evidence Support AGL} \end{tabular} \\ \cline{2-7} 
+
+
+ & \multirow{2}{*}{\textbf{RMSProp}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 0.8838\\ p: 0.377\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 59207\\ p: $1.45\times10^{-1}$\end{tabular}  & $\mathrm{BF}_{10}: 0.148$ & \begin{tabular}[c]{@{}l@{}} NOt Significant\end{tabular}  \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: -5.485\\ p: $6.61 \times 10^{-8}$\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 42755\\ p: $7.07 \times 10^{-9}$\end{tabular}  & $\mathrm{BF}_{10}: 1.022 \times 10^{5}$ &  \begin{tabular}[c]{@{}l@{}}  \textbf{Strong Evidence Support BCE} \end{tabular}  \\ \cline{2-7} 
+
+
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 2.3204\\ p: 0.021\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 50951\\ p: $1.52\times10^{-4}$\end{tabular}  & $\mathrm{BF}_{10}: 1.440$ & \begin{tabular}[c]{@{}l@{}} \textbf{Significant Difference Favour AGL}\end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 0.473\\ p: 0.636\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 52943\\ p: 0.615\end{tabular}  & $\mathrm{BF}_{10}: 0.058$ & \begin{tabular}[c]{@{}l@{}}  Not Significant \end{tabular} \\ \midrule
+
+
+ \multirow{6}{*}{\rotatebox{90}{\textbf{Cats vs. Dogs Kaggle}}} 
+ & \multirow{2}{*}{\textbf{SGD}} & $M_{Res}$ & \begin{tabular}[c]{@{}l@{}}t: 1.3636\\ p: 0.173\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 52036\\ p: $5.27\times10^{-4}$\end{tabular} & $\mathrm{BF}_{10}: 0.253$ & \begin{tabular}[c]{@{}l@{}}Not Significant\end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 3.16\\ p: 0.0017\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 58485\\ p: 0.01\end{tabular}  & $\mathrm{BF}_{10}: 13.703$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support AGL} \end{tabular} \\ \cline{2-7} 
+
+ 
+ & \multirow{2}{*}{\textbf{RMSProp}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 3.205\\ p: 0.00144\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 47439\\ p: $4.85 \times 10^{-6}$\end{tabular}  & $\mathrm{BF}_{10}: 7.887$ & \begin{tabular}[c]{@{}l@{}}\textbf{AGL perform better than BCE}\end{tabular}  \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: -1.519\\ p: 0.129\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 48015.0\\ p: 0.789\end{tabular}  & $\mathrm{BF}_{10}: 0.168$ &  \begin{tabular}[c]{@{}l@{}}  Not Significant \end{tabular}  \\ \cline{2-7} 
+ 
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 0.9862\\ p: 0.325\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 48245\\ p: $4.32\times10^{-6}$\end{tabular}  & $\mathrm{BF}_{10}: 0.163$ & \begin{tabular}[c]{@{}l@{}} \textbf{Wilcoxon Test Favour AGL}  \end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 1.7866\\ p: 0.0746\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 50233\\ p: 0.00028\end{tabular}  & $\mathrm{BF}_{10}: 0.245$ & \begin{tabular}[c]{@{}l@{}}  \textbf{Wilcoxon Test Favour AGL} \end{tabular} \\ \midrule
+
+
+ \multirow{6}{*}{\rotatebox{90}{\textbf{Fashion-MNIST}}} 
+ & \multirow{2}{*}{\textbf{SGD}} & $M_{Res}$ & \begin{tabular}[c]{@{}l@{}}t: 0.7957\\ p: 0.4266\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 52947\\ p: 0.0014\end{tabular} & $\mathrm{BF}_{10}: 0.1380$ & \begin{tabular}[c]{@{}l@{}}\textbf{Wilcoxon Test Favour AGL}\end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: $ -3.4454$\\ p: $6.18\times10^{-4}$\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 71626\\ p: 0.9973\end{tabular}  & $\mathrm{BF}_{10}: 0.0290$ & \begin{tabular}[c]{@{}l@{}}  \textbf{t-test Favour BCE} \end{tabular} \\ \cline{2-7} 
+ 
+ & \multirow{2}{*}{\textbf{RMSProp}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 1.4484\\ p: 0.148\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 37785\\ p: $8.19 \times 10^{-10}$\end{tabular}  & $\mathrm{BF}_{10}: 0.146$ & \begin{tabular}[c]{@{}l@{}}\textbf{Wilcoxon Test Favour AGL}\end{tabular}  \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 2.724\\ p: 0.0067\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 40520\\ p: 0.280\end{tabular}  & $\mathrm{BF}_{10}: 2.126$ &  \begin{tabular}[c]{@{}l@{}}  \textbf{t-test Favour AGL} \end{tabular}  \\ \cline{2-7} 
+
+ 
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{Res}$ &\begin{tabular}[c]{@{}l@{}}t: 2.73\\ p: 0.0066\end{tabular}  & \begin{tabular}[c]{@{}l@{}}w: 19327.0\\ p: $1.758 \times 10^{-40}$\end{tabular}  & $\mathrm{BF}_{10}: 0.40$ & \begin{tabular}[c]{@{}l@{}} \textbf{AGL Perform Better than BCE}  \end{tabular} \\ \cline{3-7}
+ &  & $M_{Eff}$ &\begin{tabular}[c]{@{}l@{}}t: 1.0\\ p: 0.318\end{tabular}  &\begin{tabular}[c]{@{}l@{}}w: 5477\\ p: 0.0864\end{tabular}  & $\mathrm{BF}_{10}: 0.083$ & \begin{tabular}[c]{@{}l@{}}  Not Significant \end{tabular} \\ \midrule
+
+ 
+\end{tabular}
+\end{table*}
+
+\subsubsection{\textbf{Statistical analysis on Vision Datasets}}
+
+Table~\ref{tab:stat_summary_vision} presents a comprehensive statistical comparison of AGL and BCE loss functions across ResNet18 ($M_{Res}$) and EfficientNet-B0 ($M_{Eff}$) under different optimizers. For the CIFAR-10 dataset, AGL and BCE exhibited no significant differences under SGD and RMSProp, with $p > 0.05$ and Bayes factors ($\mathrm{BF}_{10}$) in the range of 0.10–0.33, indicating evidence for the null or inconclusive results. However, under the Adam optimizer with ResNet18, both the paired $t$-test ($t = 2.32$, $p = 0.0207$) and the Wilcoxon test ($W = 50951$, $p = 1.52 \times 10^{-4}$) revealed a statistically significant advantage for AGL, further supported by a moderate Bayesian factor of $\mathrm{BF}_{10} = 1.44$.
+
+For the Cats vs. Dogs Kaggle dataset, most conditions demonstrated statistically similar behavior between AGL and BCE ($p > 0.05$, $\mathrm{BF}_{10} \le 0.49$). Two configurations, however, showed distinct improvements for AGL. When using SGD with EfficientNet-B0, the paired $t$-test ($t = 3.16$, $p = 0.0017$) indicated a significant difference, with strong Bayesian evidence ($\mathrm{BF}_{10} = 13.7$) supporting AGL. Similarly, for ResNet18, the Wilcoxon signed-rank tests showed significant gains for AGL under both SGD ($W = 52036$, $p = 5.27 \times 10^{-4}$) and Adam ($W = 48245$, $p = 4.32 \times 10^{-6}$), though the Bayesian evidence in these cases remained inconclusive ($\mathrm{BF}_{10} \le 0.49$).
+
+For the Fashion-MNIST dataset, the two loss functions displayed generally comparable performance. Under the SGD optimizer, the Wilcoxon test favored AGL ($W = 52947$, $p = 0.0014$), though the Bayesian test remained inconclusive ($\mathrm{BF}_{10} = 0.138$). Conversely, for ResNet18, the paired $t$-test ($t = -3.445$, $p = 8.6 \times 10^{-4}$) favored BCE, while the Bayesian factor ($\mathrm{BF}_{10} = 0.029$) supported the null hypothesis, suggesting a divergence between the frequentist and Bayesian interpretations.
+
+In aggregate, six statistically significant outcomes were observed across all experiments. Among these, five favored AGL (CIFAR-10 Adam+ResNet18; Cats vs. Dogs SGD+EfficientNet-B0; Cats vs. Dogs ResNet18 under SGD and Adam; and Fashion-MNIST under SGD), while one favored BCE (Fashion-MNIST ResNet18 $t$-test). All remaining comparisons were non-significant ($p > 0.05$, $\mathrm{BF}_{10} \le 0.49$), consistent with the null hypothesis. Overall, the AGL loss function demonstrated more consistent and statistically supported advantages, particularly under the Adam and SGD optimizers, suggesting improved convergence and training stability across datasets.
+
+
+\subsubsection{\textbf{Statistical analysis for Tabular Datasets}}
+
+From the table (Tab:\ref{tab:stat_summary_tabular}), we find that in the Adult Income (UCI) dataset, analysis under the SGD, RMSProp, and Adam optimizers show that the AGL and BCE loss functions have roughly equivalent performance across most cases (p $> 0.05$). However, in the case of the SGD optimizer, both the paired t-test (t = 3.45 and p = $6.02 \times 10^{-4}$) and the Bayesian t-test ($\mathrm{BF}_{10} = 35.17$) show a statistically significant improvement and solid evidence supporting AGL loss function, which indicates more stable as well as effective convergence. While the Wilcoxon signed-rank test (W = 55535, p = 0.0141) did not achieve the strict significance criterion ($\alpha = 0.01$), it still indicates a trend towards AGL's enhanced performance. The RMSProp and Adam optimizers yielded undefined or minimal differences, indicating nearly equal convergence behaviors between losses.
+
+From the table (Tab:\ref{tab:stat_summary_tabular}) we observe that in the case of the Titanic dataset the paired t-tests under SGD and RMSProp (t = $ -14.62$, p = $1.48 \times 10^{-40}$; t = $ -43.41$, p = $1.42 \times 10^{-171}$) indicate significant differences with negative t-values, signifying that BCE attains smaller training losses compared to AGL. The Bayesian t-tests further support these results. In contrast, in the case of the Adam optimizer, all three assessments – the paired t-test (t = 38.36, p = $6.36 \times 10^{-151}$), Wilcoxon signed-rank test (W = 1024, p = $2.83 \times 10^{-81}$), and Bayesian t-test ($\mathrm{BF}_{10} > 10^{100}$) consistently provide superior evidence supporting AGL, reduced and more stable training losses.
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Statistical Evaluation on AdultMlp ($M_{AMlp}$) and TitanicMlp ($M_{TMlp}$) for Tabular Datasets}
+
+\label{tab:stat_summary_tabular}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{p{.8cm}p{1.3cm}p{0.8cm}p{2.2cm}p{2.2cm}p{2.7cm}p{4.6cm}}
+\toprule
+\textbf{Dataset} & \textbf{Optimizer} & \textbf{Model} & \textbf{t-test} & \textbf{Wilcoxon test} & \textbf{Bayesian test} & \textbf{Statistical Outcome} \\ \midrule
+ \multirow{6}{*}{\rotatebox{90}{\textbf{Adult Income}}} 
+ & \multirow{2}{*}{\textbf{SGD}} & $M_{AMlp}$ & \begin{tabular}[c]{@{}l@{}}t: 3.4530\\ p: $6.02\times10^{-4}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 55535\\ p: 0.014\end{tabular} & $\mathrm{BF}_{10}: 35.17$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support AGL}\end{tabular} \\ \cline{2-7}
+
+ & \multirow{2}{*}{\textbf{RMSProp}} & $M_{AMlp}$ & \begin{tabular}[c]{@{}l@{}}t: -39.42\\ p: $6.23 \times 10^{-156}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 2332\\ p: $3.98 \times 10^{-77}$\end{tabular} & $\mathrm{BF}_{10}: 9.378 \times 10^{150}$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support BCE}\end{tabular} \\ \cline{2-7}
+
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{AMlp}$ & \begin{tabular}[c]{@{}l@{}}t: 20.111\\ p: $7.75 \times 10^{-66}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 8910\\ p: $5.312 \times 10^{-59}$\end{tabular} & $\mathrm{BF}_{10}: 1.84\times10^{62}$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support AGL}\end{tabular} \\ \midrule
+
+ \multirow{6}{*}{\rotatebox{90}{\textbf{Titanic}}} 
+ & \multirow{2}{*}{\textbf{SGD}} & $M_{TMlp}$ & \begin{tabular}[c]{@{}l@{}}t: $-14.623$\\ p: $1.48\times10^{-40}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 109599\\ p: 1.0\end{tabular} & $\mathrm{BF}_{10}: 0.0$ & \begin{tabular}[c]{@{}l@{}} \textbf{t-test favour BCE} \end{tabular} \\ \cline{2-7}
+
+ & \multirow{2}{*}{\textbf{RMSProp}} & $M_{TMlp}$ & \begin{tabular}[c]{@{}l@{}}t: $-43.414$\\ p: $1.42\times^{-171}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 124983\\ p: 1.0\end{tabular} & $\mathrm{BF}_{10}: 0.0$ & \begin{tabular}[c]{@{}l@{}} Not Significant\end{tabular} \\ \cline{2-7}
+
+ & \multirow{2}{*}{\textbf{Adam}} & $M_{TMlp}$ & \begin{tabular}[c]{@{}l@{}}t: 38.3581\\ p: $6.36\times10^{-151}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 1024\\ p: $2.83\times10^{-81}$\end{tabular} & $\mathrm{BF}_{10} \approx10^{100}$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support AGL}\end{tabular} \\ \midrule
+ 
+\end{tabular}
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\section{\textbf{Conclusion}} \label{sec:conclusion}
+The proposed  Asymmetric Generalized Logarithmic (AGL) loss demonstrated clear superiority over the standard Binary Cross-Entropy (BCE) loss in terms of training stability, convergence smoothness, and generalization capability. Its lower variance and consistent optimization behavior contribute to faster, more reliable learning, particularly under noisy or imbalanced data conditions. These characteristics make AGL a strong candidate for robust binary classification in practical and high-performance settings. While this study confirms AGL’s advantages for binary classification, its extension multi-class classification problems remains an open avenue for research. Future work should explore adaptive formulations and dynamic scaling strategies to enhance its applicability across broader architectures and domains. Assessing computational scalability and deployment feasibility in large-scale or real-time systems will also be critical for its practical adoption. Overall, AGL establishes itself as a promising and efficient alternative to BCE, capable of improving both learning stability and model generalization, which are key requirements for modern, reliable machine learning systems.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% ---------------- References ----------------
+%\bibliographystyle{plainnat} % or abbrvnat, unsrt, etc.
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

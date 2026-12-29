@@ -1,0 +1,273 @@
+%\documentclass[lettersize,journal]{IEEEtran}
+\documentclass[letterpaper,journal]{IEEEtran}
+\usepackage{float}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{algorithmic}
+\usepackage{textcomp}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{qrcode}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{threeparttable}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{setspace}
+\usepackage{multicol}
+\usepackage{placeins}
+%\usepackage{cleveref}
+\usepackage{multirow}
+\usepackage{stfloats}
+\usepackage{url}
+%\captionsetup[subfloat]{font=footnotesize, labelfont=rm}
+\usepackage{verbatim}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{lipsum}
+%\usepackage{subfigure}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{hyperref}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{pifont}
+\usepackage{lscape}
+\usepackage{rotating}
+\usepackage{hyperref}
+
+\setcounter{figure}{0} 
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\sectionname}{Sec.}
+\newcommand{\subsectionname}{Subsec.}
+\newcommand{\equationname}{Eq.}
+
+\hypersetup{
+    colorlinks=true,
+    citecolor=green,
+    linkcolor=orange,
+    urlcolor=black
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\title{Supplementary Material for: AGL Loss: Optimizing Binary Classification by Asymmetric Generalized Logarithmic Loss Function with Statistical Validation}
+
+\author{\authorblockN{Md. Mahmudul Hasan Rabbi, Md Mehedi Hasan, Shifat E. Arman, and AKM Azad}
+\thanks{Manuscript received 01 Nov 2025; revised XX Apr 2026; accepted
+XX Jul 2026. Date of publication XX Aug 2026; Date of current
+version XX Feb 2025. (Corresponding author: Md Mehedi Hasan) }
+
+\thanks{Md. Mahmudul Hasan Rabbi is with the Department of Applied Mathematics, University of Dhaka, Dhaka 1000, Bangladesh.  (e-mail: mdmahmudulhasan-2021211830@amath.du.ac.bd)}
+\thanks{Md Mehedi Hasan and Shifat E. Arman are with the Department of Robotics and Mechatronics Engineering, University of Dhaka, Dhaka 1000, Bangladesh.  (e-mail: mmhasan@du.ac.bd; shifatearman@du.ac.bd)}
+\thanks{ AKM Azad is with the Department of Mathematics and Statistics, Faculty of Science, Imam Mohammad Ibn Saud Islamic University (IMSIU), Riyadh 13318, Saudi Arabia  (e-mail: kazad@imamu.edu.sa)}}
+
+
+
+\maketitle
+
+
+\appendices
+\section{Experimental Environment}
+
+\subsection{Experimental Setup}\label{subsec:experimental_setap}
+
+
+\textbf{All the experiments} were conducted on a system with the following software environment:
+\begin{itemize}
+    \item \textbf{Programming Language:} Python 3.12.3
+    \item \textbf{Other tools:} Jupyter Lab (JupyterLab 4.2.6, Jupyter Core 5.7.2)
+    \item \textbf{Libraries/Frameworks:} PyTorch 2.7.0 \cite{paszke2017pytorch}, Matplotlib \cite{hunter2007matplotlib}, TensorFlow 2.18.0 \cite{abadi2016tensorflow}, scikit-learn \cite{fabian2011scikit}, Seaborn \cite{waskom2021seaborn}, SciPy \cite{jones2001scipy}, ArviZ \cite{developers2020arviz}, PyMC \cite{salvatier2016probabilistic}.
+
+\end{itemize}
+
+
+All the experiments were conducted on a system with the following hardware configuration: \label{subsec:experimental_set_soft}
+\begin{itemize}
+    \item \textbf{Operating System:} Microsoft Windows 11 Pro
+    \item \textbf{RAM:} 16GB (2 slots of 8GB)
+    \item \textbf{CPU:} AMD Ryzen 9 9900X (12 Cores 24 Threads)
+    \item \textbf{GPU:} NVIDIA RTX 5060 Ti
+\end{itemize}
+
+
+\subsection{Dataset and Preprocessing} \label{subsec:data_Preprocessing}
+To enable a broad comparison between the AGL loss function (Eq. 7 in the main manuscript) and the standard Binary Cross-Entropy (BCE) loss function (Eq. 1 in the main manuscript), experiments were performed on datasets available on three specific domains: tabular, text, and vision; each formulated as binary classification tasks. Unless otherwise specified, an 80:20 train–test split was employed. All models were trained using three widely adopted optimizers: Adam \cite{adam2014method}, Stochastic Gradient Descent (SGD) \cite{robbins1951stochastic}, and RMSprop \cite{hintonneural}.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/Dataset_visual.pdf}
+%    %\captionsetup{justification=centering}
+    \caption{Datasets used for model training and optimizations.}
+    \label{fig:main_dataset}
+\end{figure}
+
+\subsubsection{Tabular Domain Datasets}
+Two benchmark tabular datasets were employed. The Adult Income dataset \cite{adult_2}, obtained from the UCI Machine Learning Repository, was used to predict whether an individual’s annual income exceeds \$50K, based on demographic and occupational attributes. The Titanic Survival dataset (Kaggle) \cite{titanic_dataset} was used for predicting passenger survival outcomes. For both datasets, missing values were imputed, categorical features were converted to one-hot representations, and continuous features were normalized using z-score scaling.
+
+\subsubsection{Vision Domain Datasets}
+Several standard image datasets were utilized. From MNIST \cite{deng2012mnist}, digits 0 and 1 were selected as a binary task. Similarly, from Fashion-MNIST \cite{xiao2017fashion}, the T-shirt and Trouser classes were sampled. In both cases, images were rescaled to the [0,1] range, reshaped into 784-dimensional vectors, and normalized. For natural images, two datasets were employed: (1) the Dogs vs. Cats dataset (Kaggle) \cite{Kaggle_DogsCats}, and (2) a subset of CIFAR-10 \cite{krizhevsky2009learning} containing only dog and cat classes. All images were resized to a consistent resolution, normalized to [0,1], and augmented with random horizontal flipping and rotation to improve generalization
+
+\subsubsection{Text Domain Datasets}
+The Stanford Sentiment Treebank dataset (SST-2) \cite{socher2013recursive} and IMDB \cite{maas2011learning} dataset was used for the classification of sentiment polarity of movie reviews (positive vs. negative). Raw text was tokenized using a pretrained tokenizer, sequences were truncated or padded to a fixed length, and token indices were mapped to embeddings suitable for neural models.
+
+\subsection{Models are used} \label{subsec:model_arc}
+For a fair and comprehensive evaluation, we tested the proposed AGL loss function against the standard Binary Cross-Entropy (BCE) loss function across three major domains: vision, tabular, and text (\subsectionname~\ref{subsec:data_Preprocessing}). To isolate the effect of the loss function from architectural biases, we adopted representative model families tailored to each domain.
+
+\subsubsection{Tabular Domain Models} For structured data, we designed lightweight but expressive multilayer perceptrons (MLPs). The AdultMLP (128–64–1) and TitanicMLP (64–32–1) architectures were developed to match dataset \cite{titanic_dataset}, \cite{adult_2} complexity, employing ReLU activations and a sigmoid output layer. These custom MLPs ensured both computational efficiency and robustness in binary classification settings.
+
+\subsubsection{Vision Domain Models} We employed canonical deep architectures, including ResNet-18 \cite{he2016deep} and EfficientNet-B0 \cite{tan2019efficientnet}. Minor modifications were introduced to adapt the input layers to RGB channels and to replace the classification head with a single-unit output layer, ensuring direct comparability across loss functions(Eq. 1 in the main manuscript). These models provided a strong baseline for image recognition tasks such as Fashion-MNIST \cite{xiao2017fashion}, MNIST (binary subset) \cite{deng2012mnist}, Dogs vs. Cats \cite{Kaggle_DogsCats}, and CIFAR-10 (Dog vs. Cat) \cite{krizhevsky2009learning}.
+
+\subsubsection{Text Domain Models} We tested both transformer-based and recurrent models. Specifically, we fine-tuned BERT \cite{devlin2019bert} and DistilBERT \cite{sanh2019distilbert} classifiers (initialized with standard configurations but without pretrained weights), and also implemented an LSTM-based \cite{hochreiter1997long} classifier with learned embeddings. These architectures captured sequential and contextual information in sentiment classification tasks (SST-2), enabling assessment of loss behavior in high-dimensional feature spaces.
+
+\subsubsection{Custom CNN Model} In addition to employing well-established domain specific architectures like ResNet18 and EfficientNet-B0 for vision tasks; AdultMLP and TitanicMLP for tabular data; and BERT, DistilBERT, and LSTM for text classification; we further evaluated a custom feedforward neural network (\figurename~\ref{fig:main_network}). This network was originally trained and validated on benchmark datasets including MNIST (restricted to digits 0 and 1), the binary Dog vs. Cat subset of CIFAR-10, and the UCI Breast Cancer dataset.
+
+We employed a custom neural network architecture (\figurename~\ref{fig:main_network}) that integrates fully connected layers with two residual subnetworks to enhance performance and training efficiency. The model consists of an initial dense layer with 784 input units and 256 output units, followed by two residual blocks containing convolutional layers, batch normalization, and ReLU activations. An adaptive average pooling layer is applied after the residual blocks to reduce spatial dimensions, and the network concludes with additional fully connected layers and a final sigmoid-activated output unit for binary classification. The residual connections mitigate vanishing gradients and improve optimization stability.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=.49\textwidth]{Figures/network_arc.pdf}
+    %\captionsetup{justification=centering}
+    \caption{Custom CNN Model: This figure shows the overall structure of the model, representing the layers and operations involved.}
+    \label{fig:main_network}
+\end{figure}
+
+\subsection{Training Procedures} \label{subsec:training_proce}
+All models described earlier were trained with a batch size of 64 for 500 epochs. The three optimizers - Adam \cite{adam2014method}, SGD \cite{robbins1951stochastic}, and RMSprop \cite{hintonneural} were employed with a fixed learning rate of 0.001. For each dataset, experiments were conducted separately for both the proposed loss function (Eq. 7 in the main manuscript) and the BCE loss function (Eq. 1 in the main manuscript). Each model was trained independently, and the mean training loss per epoch was recorded for comparative analysis. The training set was shuffled before each epoch, and gradients were computed via standard backpropagation. All experiments were executed on GPUs with CUDA acceleration (Section~\ref{subsec:experimental_set_soft}) to ensure computational efficiency for large-scale training.
+
+The experiments are implemented using the PyTorch \cite{paszke2019pytorch} framework. The code is structured to allow for easy switching between the loss functions. The model is trained on a CUDA-enabled GPU. The random seed is fixed for reproducibility of results, ensuring that the experiments are consistent across different runs. The model training and evaluation are conducted in a controlled environment with consistent hyperparameters to ensure a fair comparison between the loss functions.
+
+\subsection{Statistical Analysis \& Validation}
+Statistical analyses were conducted to rigorously evaluate observed differences while ensuring that the results were reliable and interpretable. Multiple analytical approaches-parametric, nonparametric, and Bayesian-were used to account for potential violations of model assumptions, sensitivity to outliers, and limitations related to sample size. In addition to hypothesis testing, effect sizes with confidence or credible intervals and Bayes factors were reported to convey both the magnitude of effects and the strength of evidence. This integrated framework improves clarity, supports robust inference, and strengthens the overall credibility and reproducibility of our findings.
+
+\subsubsection{\textbf{Parametric t-tests}}
+Group differences in means were assessed using Welch's t-test for independent samples (does not assume equal variances) and the paired $t$-test for within-subject designs.
+For Welch’s test, the statistic is computed from the difference in sample means scaled by the pooled standard error, with degrees of freedom given by the Welch-Satterthwaite approximation. Normality of residuals was evaluated visually (e.g., Q-Q plots); if strongly violated, nonparametric alternatives were used. Two-sided tests with $\alpha=0.05$ were applied. Effect sizes are reported as Cohen’s $d$ (Hedges’ $g$ for small-sample bias) with 95\% confidence intervals (CIs).
+
+\subsubsection{\textbf{Nonparametric Wilcoxon tests}}
+To reduce sensitivity to distributional departures and outliers, we used Wilcoxon procedures. Between-group comparisons employed the Wilcoxon rank-sum (Mann-Whitney $U$) test on pooled ranks; paired comparisons used the Wilcoxon signed-rank test on nonzero within-subject differences. Exact $p$-values were used for small samples and normal approximations for large samples. Effect sizes are summarized by the rank-biserial correlation (matched-pairs version for the signed-rank) with 95\% CIs.
+
+\subsubsection{\textbf{Bayesian tests}}
+Evidence for mean (or paired-difference) contrasts was quantified using Bayes factors based on the Jeffreys-Zellner-Siow (JZS) $t$-test with a zero-centered Cauchy prior on the standardized effect size ($r=0.707$). We report $BF_{10}$ (evidence for the alternative versus the null), where values $>1$ favor a nonzero effect and values $<1$ favor the null. Posterior summaries for the effect size include 95\% credible intervals (CrIs); when relevant, posterior mass within a pre-specified region of practical equivalence (ROPE) around zero is reported.
+
+Unless stated otherwise, tests were two-sided. For each analysis, we report the test used, test statistic (e.g., $t$, $U$, or $W$) and degrees of freedom where applicable, the exact or approximate $p$-value, an effect size with 95\% CI (or CrI for Bayesian summaries), and the Bayes factor $BF_{10}$ with a brief qualitative interpretation (e.g., anecdotal, moderate, strong). Assumption checks and any deviations from the prespecified plan (e.g., substitution of Wilcoxon tests) are noted.
+
+
+\section{ADDITIONAL EXPERIMENTAL RESULTS}
+\subsection{Training Dynamics on Vision Datasets}
+To further validate the stability of the proposed AGL loss, we provide the detailed loss convergence curves for the Cats vs. Dogs and CIFAR-10 datasets.
+
+% FIGURE S1: Cats vs Dogs
+\begin{figure}[htbp]
+    \centering
+    % Adjusted height to fit well in Appendix
+    \includegraphics[width=0.95\columnwidth]{Figures/cat_dog_loss.pdf}
+    \caption{\textbf{Cats vs. Dogs Training Dynamics.} The AGL loss (Blue) demonstrates significantly lower variance and fewer spikes compared to BCE (Red), particularly in the later stages of training.}
+    \label{fig:supp_cat_dog_loss}
+\end{figure}
+
+% FIGURE S2: CIFAR-10
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\columnwidth]{Figures/cifar_10_loss.pdf}
+    \caption{\textbf{CIFAR-10 Training Dynamics.} Both losses converge well, but AGL maintains a tighter optimization trajectory with reduced oscillation amplitude.}
+    \label{fig:supp_cifar10_loss}
+\end{figure}
+
+
+\subsection{Additional Tabular Experiments}
+
+\begin{figure}[htbp]
+    \centering
+    % Adult Dataset moved here
+    \includegraphics[width=0.85\columnwidth]{Figures/adult_loss.pdf}
+    \caption{\textbf{Adult Income Training Dynamics.} Comparative loss curves showing AGL's superior stability and lower cumulative loss compared to BCE on the Adult dataset.}
+    \label{fig:supp_adult_loss}
+\end{figure}
+
+
+\subsection{Additional Empirical Analysis (MNIST)}
+
+To validate the empirical findings observed on the text domain, we performed the same four-metric analysis on the vision domain (MNIST).
+
+\begin{figure*}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/mnist_comulative.jpeg}
+        \caption*{(a) Cumulative Loss}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/mnist_smoohed.jpeg}
+        \caption*{(b) Smoothed Loss}
+    \end{minipage}
+
+    \vspace{0.2cm}
+    
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/mnist_log_scale_y.jpeg}
+        \caption*{(c) Natural Logarithm of Training Loss ($\ln \mathcal{L}$)}
+    \end{minipage}   
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/mnist_log_scale.jpeg}
+        \caption*{(d) Comparative Loss Magnitude}
+    \end{minipage}
+    
+    \caption{\textbf{Empirical Loss Analysis on MNIST.} Confirming the trends seen in IMDB, AGL achieves machine-epsilon convergence significantly faster than BCE.}
+    \label{fig:supp_mnist_empirical}
+\end{figure*}
+
+
+
+
+\subsection{Statistical analysis on Text Datasets}
+
+Table~\ref{tab:stat_summary_text} presents the statistical comparison of AGL and BCE loss functions on the SST-2 dataset using BERT, DistilBERT, and LSTM models. For the BERT model, the paired $t$-test ($t = -14.623$, $p = 8.688 \times 10^{-4}$) and Bayesian test ($\mathrm{BF}_{10} = 39.97$) show decisive evidence favoring BCE, indicating that BCE achieves better convergence and stability in deeper transformer architectures. In contrast, the DistilBERT model demonstrates a significant advantage for AGL, with the $t$-test ($t = 3.7404$, $p = 2.4 \times 10^{-4}$) and Bayesian factor ($\mathrm{BF}_{10} = 124.38$) providing strong support for AGL’s superior optimization behavior. This suggests that AGL promotes smoother gradient dynamics and faster convergence in lightweight transformer architectures. For the LSTM model, both the $t$-test and Wilcoxon test were inconclusive, and the Bayesian analysis ($\mathrm{BF}_{10} = 5.45 \times 10^{38}$) did not yield meaningful evidence of difference, implying comparable performance. Overall, AGL exhibits significant advantages in compact architectures such as DistilBERT, while BCE remains more effective for large-scale models like BERT.
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Statistical Evaluation for Text Datasets (only these tests were conducted for 200 epochs)}
+
+\label{tab:stat_summary_text}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{p{1.1cm}p{1.5cm}p{2.2cm}p{2.2cm}p{2.7cm}p{5cm}}
+\toprule
+\textbf{Dataset} & \textbf{Model} & \textbf{t-test} & \textbf{Wilcoxon test} & \textbf{Bayesian test} & \textbf{Statistical Outcome} \\ \midrule
+ \multirow{6}{*}{\rotatebox{90}{\textbf{SST-2}}} 
+ & \multirow{2}{*}{\textbf{BERT}} & \begin{tabular}[c]{@{}l@{}}t: $ -14.623$\\ p: $8.688\times10^{-4}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 18833\\ p: 1.0\end{tabular} & $\mathrm{BF}_{10}: 39.97$ & \begin{tabular}[c]{@{}l@{}} BCE perform better\end{tabular} \\ \cline{2-6}
+
+ & \multirow{2}{*}{\textbf{DistilBERT}} & \begin{tabular}[c]{@{}l@{}}t: $3.7404$\\ p: $2.4\times10^{-4}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 13905\\ p: 1.0\end{tabular} & $\mathrm{BF}_{10}: 124.38$ & \begin{tabular}[c]{@{}l@{}} AGL perform better\end{tabular} \\ \cline{2-6}
+
+
+
+
+ & \multirow{2}{*}{\textbf{LSTM}} & \begin{tabular}[c]{@{}l@{}}t: -17.987\\ p: $8.84 \times 10^{-40}$\end{tabular} & \begin{tabular}[c]{@{}l@{}}w: 602.0\\ p: $1.53 \times 10^{-22}$\end{tabular} & $\mathrm{BF}_{10}: 2.73\times10^{36}$ & \begin{tabular}[c]{@{}l@{}} \textbf{Strong Evidence Support BCE}\end{tabular} \\ \midrule
+ 
+\end{tabular}
+\end{table*}
+
+
+
+
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}
