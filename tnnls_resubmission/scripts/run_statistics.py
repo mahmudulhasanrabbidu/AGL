@@ -750,7 +750,7 @@ def export_demsar_summary_table(
         r"\begin{table*}[t]",
         r"\centering",
         r"\scriptsize",
-        r"\caption{Two-Level Dem\v{s}ar Frequentist and JZS Bayesian Statistical Comparisons of AGL ($\epsilon=0.01$) vs.\ All 7 Baselines Across Task Level ($N\!=\!18$ Model--Dataset Pairs) and Strictly Independent Dataset Level ($N\!=\!9$ Datasets). Positive Gain Favors AGL; W/T/L Counts Unrounded 3-Seed Means (Tolerance $10^{-12}$, Hence Zero Exact Ties); \texttt{ECE} Uses Raw AGL ($\epsilon=0.01$). Bold $p$-Values Indicate Two-Sided Exact Wilcoxon $p\!<\!0.05$ (All Panel~A Wins and All Panel~B 9/0/0 Wins Also Survive Per-Metric Holm--Bonferroni Correction Across $m\!=\!7$ Baselines at $\alpha\!=\!0.05$). $\ddagger$Parametric JZS $\mathrm{BF}_{10}\!<\!1$ Despite Uniform 9/0/0 or 8/0/1 Non-Parametric Wins Reflects Heavy-Tailed Outlier Variance From CivilComments Collapse; Complete Paired-$t$, Rank-Biserial $r_{\mathrm{rb}}$, Full $N\!=\!9$ Ranks, and Non-Parametric Bayesian Signed-Rank / ROPE ($\pm 0.005$) Results Appear in Supplementary Table~S14 (Appendix~F).}",
+        r"\caption{Two-Level Dem\v{s}ar Frequentist and JZS Bayesian Comparisons of AGL ($\epsilon=0.01$) vs.\ 7 Baselines Across Primary Dataset Level ($N\!=\!9$, Panel~A) and Complementary Task Level ($N\!=\!18$, Panel~B). Positive Gain Favors AGL; W/T/L Uses Unrounded 3-Seed Means (Tol.\ $10^{-12}$); \texttt{ECE} Uses Raw AGL. Bold $p$-Values Mark Exact Wilcoxon $p\!<\!0.05$ (All Panel~A 9/0/0 and All Panel~B Wins Survive Per-Metric Holm--Bonferroni Across $m\!=\!7$ at $\alpha\!=\!0.05$). $\ddagger$JZS $\mathrm{BF}_{10}\!<\!1$ Despite Uniform Wins Reflects CivilComments Outlier Variance; Full Paired-$t$, $r_{\mathrm{rb}}$, $N\!=\!9$ Ranks, and Bayesian Signed-Rank / ROPE ($\pm 0.005$) Appear in Table~S14.}",
         r"\label{tab:demsar_summary}",
         r"\setlength{\tabcolsep}{1.7pt}",
         r"\begin{tabular}{l|cccc|cccc|cccc}",
@@ -764,10 +764,10 @@ def export_demsar_summary_table(
         return "p<10^{-4}" if pv < 1e-4 else f"p={fmt_p(pv, wrap_math=False)}"
 
     for level, title in [
-        ("task", r"\multicolumn{13}{l}{\textit{Panel A: Task Level ($N\!=\!18$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!%.2f$, $%s$; \texttt{PR-AUC} $\chi^2\!=\!%.2f$, $%s$; \texttt{ECE} $\chi^2\!=\!%.2f$, $%s$)}} \\"),
-        ("dataset", r"\multicolumn{13}{l}{\textit{Panel B: Dataset Level ($N\!=\!9$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!%.2f$, $%s$; \texttt{PR-AUC} $\chi^2\!=\!%.2f$, $%s$; \texttt{ECE} $\chi^2\!=\!%.2f$, $%s$)}} \\"),
+        ("dataset", r"\multicolumn{13}{l}{\textit{Panel A (Primary): Dataset Level ($N\!=\!9$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!%.2f$, $%s$; \texttt{PR-AUC} $\chi^2\!=\!%.2f$, $%s$; \texttt{ECE} $\chi^2\!=\!%.2f$, $%s$)}} \\"),
+        ("task", r"\multicolumn{13}{l}{\textit{Panel B (Complementary): Task Level ($N\!=\!18$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!%.2f$, $%s$; \texttt{PR-AUC} $\chi^2\!=\!%.2f$, $%s$; \texttt{ECE} $\chi^2\!=\!%.2f$, $%s$)}} \\"),
     ]:
-        if level == "dataset":
+        if level == "task":
             lines.append(r"\midrule")
         c_opt, p_opt = omnibus[(level, "opt_f1")]
         c_pr, p_pr = omnibus[(level, "pr_auc")]
@@ -1235,7 +1235,7 @@ def export_supp_n9_stats_table(
         r"\begin{table*}[t]",
         r"\centering",
         r"\scriptsize",
-        r"\caption{Extended Two-Level Statistical Comparisons Complementing Table~VI of the Main Paper: (Panel~A) Complete Friedman Mean Ranks ($\downarrow$) Across All 8 Losses at Both Task Level ($N\!=\!18$) and Strictly Independent Dataset Level ($N\!=\!9$), Including Closed-Form \texttt{AGL-Cal}; (Panel~B) Paired Student's $t$-Test ($t, p_t$), Non-Parametric Rank-Biserial Effect Size ($r_{\mathrm{rb}} \in [-1,1]$, Positive Favors AGL), and Non-Parametric Bayesian Signed-Rank Posterior Probabilities ($P_{\mathrm{AGL}} / P_{\mathrm{ROPE}} / P_{\mathrm{Base}}$, Benavoli et~al., 2017; ROPE $=\pm 0.005$, 50{,}000 Dirichlet Draws, Seed 42). Resolves Heavy-Tailed Outlier Variance Inflation in Parametric JZS $\mathrm{BF}_{10}$.}",
+        r"\caption{Extended Two-Level Statistical Comparisons Complementing Table~VI of the Main Paper: (Panel~A) Complete Friedman Mean Ranks ($\downarrow$) Across All 8 Losses at Both Strictly Independent Dataset Level ($N\!=\!9$, Primary) and Complementary Task Level ($N\!=\!18$), Including Closed-Form \texttt{AGL-Cal}; (Panel~B) Paired Student's $t$-Test ($t, p_t$), Non-Parametric Rank-Biserial Effect Size ($r_{\mathrm{rb}} \in [-1,1]$, Positive Favors AGL), and Non-Parametric Bayesian Signed-Rank Posterior Probabilities ($P_{\mathrm{AGL}} / P_{\mathrm{ROPE}} / P_{\mathrm{Base}}$, Benavoli et~al., 2017; ROPE $=\pm 0.005$, 50{,}000 Dirichlet Draws, Seed 42). Resolves Heavy-Tailed Outlier Variance Inflation in Parametric JZS $\mathrm{BF}_{10}$.}",
         r"\label{tab:supp_n9_stats}",
         r"\setlength{\tabcolsep}{2.4pt}",
         r"\begin{tabular}{llcccccccc}",
@@ -1246,14 +1246,14 @@ def export_supp_n9_stats_table(
         r"\midrule",
     ]
     rank_specs = [
-        ("task", "Task ($N\\!=\\!18$)", "opt_f1", r"\texttt{Opt-F1}"),
-        ("task", "", "pr_auc", r"\texttt{PR-AUC}"),
-        ("task", "", "ece", r"\texttt{ECE} (Raw)"),
-        ("task", "", "ece_cal", r"\texttt{ECE} (\texttt{AGL-Cal})"),
-        ("dataset", "Dataset ($N\\!=\\!9$)", "opt_f1", r"\texttt{Opt-F1}"),
+        ("dataset", "Dataset ($N\\!=\\!9$, Prim.)", "opt_f1", r"\texttt{Opt-F1}"),
         ("dataset", "", "pr_auc", r"\texttt{PR-AUC}"),
         ("dataset", "", "ece", r"\texttt{ECE} (Raw)"),
         ("dataset", "", "ece_cal", r"\texttt{ECE} (\texttt{AGL-Cal})"),
+        ("task", "Task ($N\\!=\\!18$, Comp.)", "opt_f1", r"\texttt{Opt-F1}"),
+        ("task", "", "pr_auc", r"\texttt{PR-AUC}"),
+        ("task", "", "ece", r"\texttt{ECE} (Raw)"),
+        ("task", "", "ece_cal", r"\texttt{ECE} (\texttt{AGL-Cal})"),
     ]
     for idx, (lvl, llbl, mkey, mlbl) in enumerate(rank_specs):
         if idx == 4:
@@ -1279,10 +1279,10 @@ def export_supp_n9_stats_table(
         r"\midrule",
     ])
     for lvl, banner in [
-        ("task", r"\multicolumn{10}{l}{\textit{Task Level ($N\!=\!18$ Model--Dataset Pairs)}} \\"),
-        ("dataset", r"\multicolumn{10}{l}{\textit{Strictly Independent Dataset Level ($N\!=\!9$ Datasets)}} \\"),
+        ("dataset", r"\multicolumn{10}{l}{\textit{Primary: Strictly Independent Dataset Level ($N\!=\!9$ Datasets)}} \\"),
+        ("task", r"\multicolumn{10}{l}{\textit{Complementary: Task Level ($N\!=\!18$ Model--Dataset Pairs)}} \\"),
     ]:
-        if lvl == "dataset":
+        if lvl == "task":
             lines.append(r"\midrule")
         lines.append(banner)
         lines.append(r"\midrule")

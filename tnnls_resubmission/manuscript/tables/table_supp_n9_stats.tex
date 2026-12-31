@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\caption{Extended Two-Level Statistical Comparisons Complementing Table~VI of the Main Paper: (Panel~A) Complete Friedman Mean Ranks ($\downarrow$) Across All 8 Losses at Both Task Level ($N\!=\!18$) and Strictly Independent Dataset Level ($N\!=\!9$), Including Closed-Form \texttt{AGL-Cal}; (Panel~B) Paired Student's $t$-Test ($t, p_t$), Non-Parametric Rank-Biserial Effect Size ($r_{\mathrm{rb}} \in [-1,1]$, Positive Favors AGL), and Non-Parametric Bayesian Signed-Rank Posterior Probabilities ($P_{\mathrm{AGL}} / P_{\mathrm{ROPE}} / P_{\mathrm{Base}}$, Benavoli et~al., 2017; ROPE $=\pm 0.005$, 50{,}000 Dirichlet Draws, Seed 42). Resolves Heavy-Tailed Outlier Variance Inflation in Parametric JZS $\mathrm{BF}_{10}$.}
+\caption{Extended Two-Level Statistical Comparisons Complementing Table~VI of the Main Paper: (Panel~A) Complete Friedman Mean Ranks ($\downarrow$) Across All 8 Losses at Both Strictly Independent Dataset Level ($N\!=\!9$, Primary) and Complementary Task Level ($N\!=\!18$), Including Closed-Form \texttt{AGL-Cal}; (Panel~B) Paired Student's $t$-Test ($t, p_t$), Non-Parametric Rank-Biserial Effect Size ($r_{\mathrm{rb}} \in [-1,1]$, Positive Favors AGL), and Non-Parametric Bayesian Signed-Rank Posterior Probabilities ($P_{\mathrm{AGL}} / P_{\mathrm{ROPE}} / P_{\mathrm{Base}}$, Benavoli et~al., 2017; ROPE $=\pm 0.005$, 50{,}000 Dirichlet Draws, Seed 42). Resolves Heavy-Tailed Outlier Variance Inflation in Parametric JZS $\mathrm{BF}_{10}$.}
 \label{tab:supp_n9_stats}
 \setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{llcccccccc}
@@ -10,15 +10,15 @@
 \midrule
 \textbf{Level} & \textbf{Metric} & \textbf{BCE} & \textbf{WBCE} & \textbf{Focal} & \textbf{GCE} & \textbf{ASL} & \textbf{AGCE} & \textbf{JAL} & \textbf{AGL} \\
 \midrule
-Task ($N\!=\!18$) & \texttt{Opt-F1} & 3.64 & 3.97 & 3.67 & 4.56 & 4.78 & 7.31 & 4.64 & \textbf{3.44} \\
- & \texttt{PR-AUC} & \textbf{2.69} & 2.92 & 2.72 & 5.89 & 3.83 & 7.94 & 6.61 & 3.39 \\
- & \texttt{ECE} (Raw) & \textbf{2.31} & 3.58 & 4.67 & 5.11 & 6.72 & 6.17 & 5.11 & 2.33 \\
- & \texttt{ECE} (\texttt{AGL-Cal}) & \textbf{2.31} & 3.64 & 4.67 & 5.06 & 6.72 & 6.11 & 5.06 & 2.44 \\
-\midrule
-Dataset ($N\!=\!9$) & \texttt{Opt-F1} & 3.67 & 4.11 & 4.11 & 3.89 & 5.33 & 7.22 & 4.89 & \textbf{2.78} \\
+Dataset ($N\!=\!9$, Prim.) & \texttt{Opt-F1} & 3.67 & 4.11 & 4.11 & 3.89 & 5.33 & 7.22 & 4.89 & \textbf{2.78} \\
  & \texttt{PR-AUC} & \textbf{2.44} & 2.67 & 3.11 & 6.11 & 3.56 & 8.00 & 6.44 & 3.67 \\
  & \texttt{ECE} (Raw) & \textbf{2.00} & 4.00 & 4.89 & 4.67 & 7.00 & 5.89 & 5.33 & 2.22 \\
  & \texttt{ECE} (\texttt{AGL-Cal}) & 2.11 & 4.11 & 4.89 & 4.67 & 7.00 & 5.89 & 5.33 & \textbf{2.00} \\
+\midrule
+Task ($N\!=\!18$, Comp.) & \texttt{Opt-F1} & 3.64 & 3.97 & 3.67 & 4.56 & 4.78 & 7.31 & 4.64 & \textbf{3.44} \\
+ & \texttt{PR-AUC} & \textbf{2.69} & 2.92 & 2.72 & 5.89 & 3.83 & 7.94 & 6.61 & 3.39 \\
+ & \texttt{ECE} (Raw) & \textbf{2.31} & 3.58 & 4.67 & 5.11 & 6.72 & 6.17 & 5.11 & 2.33 \\
+ & \texttt{ECE} (\texttt{AGL-Cal}) & \textbf{2.31} & 3.64 & 4.67 & 5.06 & 6.72 & 6.11 & 5.06 & 2.44 \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
@@ -30,17 +30,7 @@ Dataset ($N\!=\!9$) & \texttt{Opt-F1} & 3.67 & 4.11 & 4.11 & 3.89 & 5.33 & 7.22 
 & \multicolumn{3}{c|}{\textbf{\texttt{Opt-F1} $\uparrow$}} & \multicolumn{3}{c|}{\textbf{\texttt{PR-AUC} $\uparrow$}} & \multicolumn{3}{c}{\textbf{\texttt{ECE} $\downarrow$ (AGL Raw)}} \\
 \textbf{AGL vs.} & \textbf{$t$ ($p_t$)} & \textbf{$r_{\mathrm{rb}}$} & \textbf{BSR (A/R/B)} & \textbf{$t$ ($p_t$)} & \textbf{$r_{\mathrm{rb}}$} & \textbf{BSR (A/R/B)} & \textbf{$t$ ($p_t$)} & \textbf{$r_{\mathrm{rb}}$} & \textbf{BSR (A/R/B)} \\
 \midrule
-\multicolumn{10}{l}{\textit{Task Level ($N\!=\!18$ Model--Dataset Pairs)}} \\
-\midrule
-BCE & +0.39 (0.6991) & +0.11 & 0.00/1.00/0.00 & -1.00 (0.3320) & -0.33 & 0.00/1.00/0.00 & +0.53 (0.6031) & -0.09 & 0.00/1.00/0.00 \\
-WBCE & +2.17 (0.0441) & +0.45 & 0.00/1.00/0.00 & +0.44 (0.6642) & -0.15 & 0.00/1.00/0.00 & +1.85 (0.0825) & +0.44 & 0.61/0.39/0.00 \\
-Focal (2017) & +0.28 (0.7850) & +0.05 & 0.00/1.00/0.00 & -0.33 (0.7424) & -0.10 & 0.00/1.00/0.00 & +1.90 (0.0749) & +0.51 & \textbf{0.96/0.00/0.04} \\
-GCE (2018) & +1.63 (0.1215) & +0.40 & 0.30/0.69/0.01 & +3.03 (0.0076) & +0.95 & 0.77/0.23/0.00 & +4.48 ($3.3\!\times\!10^{-4}$) & +1.00 & \textbf{1.00/0.00/0.00} \\
-ASL (2021) & +1.27 (0.2218) & +0.47 & 0.05/0.95/0.00 & +0.56 (0.5815) & +0.27 & 0.00/1.00/0.00 & +4.21 ($5.9\!\times\!10^{-4}$) & +0.84 & \textbf{1.00/0.00/0.00} \\
-AGCE (2023) & +2.40 (0.0284) & +0.89 & \textbf{0.99/0.01/0.00} & +2.97 (0.0085) & +1.00 & \textbf{1.00/0.00/0.00} & +3.03 (0.0075) & +1.00 & \textbf{1.00/0.00/0.00} \\
-JAL (2025) & +1.84 (0.0831) & +0.40 & 0.29/0.70/0.01 & +2.06 (0.0550) & +0.94 & \textbf{0.97/0.03/0.00} & +4.34 ($4.5\!\times\!10^{-4}$) & +0.93 & \textbf{1.00/0.00/0.00} \\
-\midrule
-\multicolumn{10}{l}{\textit{Strictly Independent Dataset Level ($N\!=\!9$ Datasets)}} \\
+\multicolumn{10}{l}{\textit{Primary: Strictly Independent Dataset Level ($N\!=\!9$ Datasets)}} \\
 \midrule
 BCE & -0.16 (0.8790) & +0.24 & 0.00/1.00/0.00 & -1.25 (0.2454) & -0.51 & 0.00/1.00/0.00 & +0.57 (0.5821) & +0.02 & 0.05/0.95/0.00 \\
 WBCE & +1.84 (0.1036) & +0.51 & 0.00/1.00/0.00 & +0.01 (0.9960) & -0.33 & 0.00/1.00/0.00 & +1.59 (0.1514) & +0.60 & 0.72/0.28/0.00 \\
@@ -49,6 +39,16 @@ GCE (2018) & +0.75 (0.4757) & +0.33 & 0.07/0.91/0.02 & +2.16 (0.0625) & +1.00 & 
 ASL (2021) & +0.53 (0.6084) & +0.60 & 0.00/0.99/0.01 & -0.46 (0.6585) & +0.11 & 0.00/0.98/0.02 & +2.95 (0.0185) & +0.87 & \textbf{1.00/0.00/0.00} \\
 AGCE (2023) & +1.39 (0.2012) & +1.00 & \textbf{0.92/0.08/0.00} & +1.98 (0.0836) & +1.00 & \textbf{1.00/0.00/0.00} & +3.16 (0.0134) & +1.00 & \textbf{0.98/0.02/0.00} \\
 JAL (2025) & +1.01 (0.3443) & +0.51 & 0.13/0.83/0.04 & +1.23 (0.2525) & +0.91 & 0.85/0.15/0.00 & +2.87 (0.0208) & +1.00 & \textbf{0.98/0.02/0.00} \\
+\midrule
+\multicolumn{10}{l}{\textit{Complementary: Task Level ($N\!=\!18$ Model--Dataset Pairs)}} \\
+\midrule
+BCE & +0.39 (0.6991) & +0.11 & 0.00/1.00/0.00 & -1.00 (0.3320) & -0.33 & 0.00/1.00/0.00 & +0.53 (0.6031) & -0.09 & 0.00/1.00/0.00 \\
+WBCE & +2.17 (0.0441) & +0.45 & 0.00/1.00/0.00 & +0.44 (0.6642) & -0.15 & 0.00/1.00/0.00 & +1.85 (0.0825) & +0.44 & 0.61/0.39/0.00 \\
+Focal (2017) & +0.28 (0.7850) & +0.05 & 0.00/1.00/0.00 & -0.33 (0.7424) & -0.10 & 0.00/1.00/0.00 & +1.90 (0.0749) & +0.51 & \textbf{0.96/0.00/0.04} \\
+GCE (2018) & +1.63 (0.1215) & +0.40 & 0.30/0.69/0.01 & +3.03 (0.0076) & +0.95 & 0.77/0.23/0.00 & +4.48 ($3.3\!\times\!10^{-4}$) & +1.00 & \textbf{1.00/0.00/0.00} \\
+ASL (2021) & +1.27 (0.2218) & +0.47 & 0.05/0.95/0.00 & +0.56 (0.5815) & +0.27 & 0.00/1.00/0.00 & +4.21 ($5.9\!\times\!10^{-4}$) & +0.84 & \textbf{1.00/0.00/0.00} \\
+AGCE (2023) & +2.40 (0.0284) & +0.89 & \textbf{0.99/0.01/0.00} & +2.97 (0.0085) & +1.00 & \textbf{1.00/0.00/0.00} & +3.03 (0.0075) & +1.00 & \textbf{1.00/0.00/0.00} \\
+JAL (2025) & +1.84 (0.0831) & +0.40 & 0.29/0.70/0.01 & +2.06 (0.0550) & +0.94 & \textbf{0.97/0.03/0.00} & +4.34 ($4.5\!\times\!10^{-4}$) & +0.93 & \textbf{1.00/0.00/0.00} \\
 \bottomrule
 \end{tabular}
 \end{table*}

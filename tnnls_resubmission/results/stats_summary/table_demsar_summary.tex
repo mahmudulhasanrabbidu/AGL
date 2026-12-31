@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\caption{Two-Level Dem\v{s}ar Frequentist and JZS Bayesian Statistical Comparisons of AGL ($\epsilon=0.01$) vs.\ All 7 Baselines Across Task Level ($N\!=\!18$ Model--Dataset Pairs) and Strictly Independent Dataset Level ($N\!=\!9$ Datasets). Positive Gain Favors AGL; W/T/L Counts Unrounded 3-Seed Means (Tolerance $10^{-12}$, Hence Zero Exact Ties); \texttt{ECE} Uses Raw AGL ($\epsilon=0.01$). Bold $p$-Values Indicate Two-Sided Exact Wilcoxon $p\!<\!0.05$ (All Panel~A Wins and All Panel~B 9/0/0 Wins Also Survive Per-Metric Holm--Bonferroni Correction Across $m\!=\!7$ Baselines at $\alpha\!=\!0.05$). $\ddagger$Parametric JZS $\mathrm{BF}_{10}\!<\!1$ Despite Uniform 9/0/0 or 8/0/1 Non-Parametric Wins Reflects Heavy-Tailed Outlier Variance From CivilComments Collapse; Complete Paired-$t$, Rank-Biserial $r_{\mathrm{rb}}$, Full $N\!=\!9$ Ranks, and Non-Parametric Bayesian Signed-Rank / ROPE ($\pm 0.005$) Results Appear in Supplementary Table~S14 (Appendix~F).}
+\caption{Two-Level Dem\v{s}ar Frequentist and JZS Bayesian Comparisons of AGL ($\epsilon=0.01$) vs.\ 7 Baselines Across Primary Dataset Level ($N\!=\!9$, Panel~A) and Complementary Task Level ($N\!=\!18$, Panel~B). Positive Gain Favors AGL; W/T/L Uses Unrounded 3-Seed Means (Tol.\ $10^{-12}$); \texttt{ECE} Uses Raw AGL. Bold $p$-Values Mark Exact Wilcoxon $p\!<\!0.05$ (All Panel~A 9/0/0 and All Panel~B Wins Survive Per-Metric Holm--Bonferroni Across $m\!=\!7$ at $\alpha\!=\!0.05$). $\ddagger$JZS $\mathrm{BF}_{10}\!<\!1$ Despite Uniform Wins Reflects CivilComments Outlier Variance; Full Paired-$t$, $r_{\mathrm{rb}}$, $N\!=\!9$ Ranks, and Bayesian Signed-Rank / ROPE ($\pm 0.005$) Appear in Table~S14.}
 \label{tab:demsar_summary}
 \setlength{\tabcolsep}{1.7pt}
 \begin{tabular}{l|cccc|cccc|cccc}
@@ -9,17 +9,7 @@
 & \multicolumn{4}{c|}{\textbf{\texttt{Opt-F1} $\uparrow$}} & \multicolumn{4}{c|}{\textbf{\texttt{PR-AUC} $\uparrow$}} & \multicolumn{4}{c}{\textbf{\texttt{ECE} $\downarrow$ (AGL Raw)}} \\
 \textbf{AGL vs.} & \textbf{Gain} & \textbf{W/T/L} & \textbf{Wilc.\ $p$} & \textbf{BF$_{10}$} & \textbf{Gain} & \textbf{W/T/L} & \textbf{Wilc.\ $p$} & \textbf{BF$_{10}$} & \textbf{Gain} & \textbf{W/T/L} & \textbf{Wilc.\ $p$} & \textbf{BF$_{10}$} \\
 \midrule
-\multicolumn{13}{l}{\textit{Panel A: Task Level ($N\!=\!18$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!32.57$, $p<10^{-4}$; \texttt{PR-AUC} $\chi^2\!=\!86.97$, $p<10^{-4}$; \texttt{ECE} $\chi^2\!=\!56.79$, $p<10^{-4}$)}} \\
-\midrule
-BCE & +0.0003 & 8/0/10 & 0.7019 & 0.26 & -0.0007 & 7/0/11 & 0.2288 & 0.38 & +0.0010 & 9/0/9 & 0.7660 & 0.28 \\
-WBCE & +0.0016 & 11/0/7 & 0.0987 & 1.59 & +0.0003 & 6/0/12 & 0.6095 & 0.27 & +0.0243 & 12/0/6 & 0.1084 & 0.98 \\
-Focal (2017) & +0.0003 & 10/0/8 & 0.8650 & 0.25 & -0.0002 & 8/0/10 & 0.7337 & 0.26 & +0.0215 & 13/0/5 & 0.0599 & 1.06 \\
-GCE (2018) & +0.0063 & 13/0/5 & 0.1415 & 0.74 & +0.0155 & 17/0/1 & $\boldsymbol{<10^{-4}}$ & \textbf{6.64} & +0.0277 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{98.8} \\
-ASL (2021) & +0.0020 & 13/0/5 & 0.0814 & 0.49 & +0.0007 & 11/0/7 & 0.3247 & 0.28 & +0.1006 & 15/0/3 & $\boldsymbol{8.4\!\times\!10^{-4}}$ & \textbf{58.9} \\
-AGCE (2023) & +0.1035 & 16/0/2 & $\boldsymbol{2.5\!\times\!10^{-4}}$ & 2.26 & +0.1615 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{6.05} & +0.0641 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{6.68} \\
-JAL (2025) & +0.0817 & 11/0/7 & 0.1415 & 0.98 & +0.1137 & 16/0/2 & $\boldsymbol{<10^{-4}}$ & 1.34 & +0.0322 & 17/0/1 & $\boldsymbol{1.1\!\times\!10^{-4}}$ & \textbf{75.5} \\
-\midrule
-\multicolumn{13}{l}{\textit{Panel B: Dataset Level ($N\!=\!9$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!18.94$, $p=0.0084$; \texttt{PR-AUC} $\chi^2\!=\!44.71$, $p<10^{-4}$; \texttt{ECE} $\chi^2\!=\!31.19$, $p<10^{-4}$)}} \\
+\multicolumn{13}{l}{\textit{Panel A (Primary): Dataset Level ($N\!=\!9$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!18.94$, $p=0.0084$; \texttt{PR-AUC} $\chi^2\!=\!44.71$, $p<10^{-4}$; \texttt{ECE} $\chi^2\!=\!31.19$, $p<10^{-4}$)}} \\
 \midrule
 BCE & -0.0001 & 6/0/3 & 0.5703 & 0.33 & -0.0014 & 2/0/7 & 0.2031 & 0.59 & +0.0010 & 4/0/5 & 1.0000 & 0.37 \\
 WBCE & +0.0020 & 6/0/3 & 0.2031 & 1.07 & +0.0000 & 2/0/7 & 0.4258 & 0.32 & +0.0396 & 6/0/3 & 0.1289 & 0.82 \\
@@ -28,6 +18,16 @@ GCE (2018) & +0.0034 & 6/0/3 & 0.4258 & 0.41 & +0.0135 & 9/0/0 & \textbf{0.0039}
 ASL (2021) & +0.0010 & 8/0/1 & 0.1289 & 0.36 & -0.0008 & 5/0/4 & 0.8203 & 0.35 & +0.1092 & 8/0/1 & \textbf{0.0195} & \textbf{3.91} \\
 AGCE (2023) & +0.0732 & 9/0/0 & \textbf{0.0039} & 0.68$^\ddagger$ & +0.1254 & 9/0/0 & \textbf{0.0039} & 1.25 & +0.0570 & 9/0/0 & \textbf{0.0039} & \textbf{5.05} \\
 JAL (2025) & +0.0547 & 7/0/2 & 0.2031 & 0.48 & +0.0833 & 8/0/1 & \textbf{0.0117} & 0.58$^\ddagger$ & +0.0362 & 9/0/0 & \textbf{0.0039} & \textbf{3.58} \\
+\midrule
+\multicolumn{13}{l}{\textit{Panel B (Complementary): Task Level ($N\!=\!18$; Friedman: \texttt{Opt-F1} $\chi^2\!=\!32.57$, $p<10^{-4}$; \texttt{PR-AUC} $\chi^2\!=\!86.97$, $p<10^{-4}$; \texttt{ECE} $\chi^2\!=\!56.79$, $p<10^{-4}$)}} \\
+\midrule
+BCE & +0.0003 & 8/0/10 & 0.7019 & 0.26 & -0.0007 & 7/0/11 & 0.2288 & 0.38 & +0.0010 & 9/0/9 & 0.7660 & 0.28 \\
+WBCE & +0.0016 & 11/0/7 & 0.0987 & 1.59 & +0.0003 & 6/0/12 & 0.6095 & 0.27 & +0.0243 & 12/0/6 & 0.1084 & 0.98 \\
+Focal (2017) & +0.0003 & 10/0/8 & 0.8650 & 0.25 & -0.0002 & 8/0/10 & 0.7337 & 0.26 & +0.0215 & 13/0/5 & 0.0599 & 1.06 \\
+GCE (2018) & +0.0063 & 13/0/5 & 0.1415 & 0.74 & +0.0155 & 17/0/1 & $\boldsymbol{<10^{-4}}$ & \textbf{6.64} & +0.0277 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{98.8} \\
+ASL (2021) & +0.0020 & 13/0/5 & 0.0814 & 0.49 & +0.0007 & 11/0/7 & 0.3247 & 0.28 & +0.1006 & 15/0/3 & $\boldsymbol{8.4\!\times\!10^{-4}}$ & \textbf{58.9} \\
+AGCE (2023) & +0.1035 & 16/0/2 & $\boldsymbol{2.5\!\times\!10^{-4}}$ & 2.26 & +0.1615 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{6.05} & +0.0641 & 18/0/0 & $\boldsymbol{<10^{-4}}$ & \textbf{6.68} \\
+JAL (2025) & +0.0817 & 11/0/7 & 0.1415 & 0.98 & +0.1137 & 16/0/2 & $\boldsymbol{<10^{-4}}$ & 1.34 & +0.0322 & 17/0/1 & $\boldsymbol{1.1\!\times\!10^{-4}}$ & \textbf{75.5} \\
 \bottomrule
 \end{tabular}
 \end{table*}

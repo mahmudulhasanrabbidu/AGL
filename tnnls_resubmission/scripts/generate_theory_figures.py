@@ -181,6 +181,8 @@ def plot_figure_1() -> None:
     plt.rcParams.update(
         {
             "font.family": "serif",
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
             "font.size": 8.5,
             "axes.titlesize": 9.2,
             "axes.labelsize": 8.5,
